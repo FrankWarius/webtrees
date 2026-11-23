@@ -118,7 +118,7 @@ class Webtrees
     public const bool DEBUG = self::STABILITY !== '';
 
     // We want to know about all PHP errors during development, and fewer in production.
-    public const int ERROR_REPORTING = self::DEBUG ? E_ALL : E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED;
+    public const int ERROR_REPORTING = self::DEBUG ? E_ALL : E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED & ~E_WARNING;
 
     // Page layouts for various page types.
     public const string LAYOUT_ADMINISTRATION = 'layouts/administration';
