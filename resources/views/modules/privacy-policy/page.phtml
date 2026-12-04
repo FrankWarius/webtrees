@@ -229,13 +229,13 @@ use Fisharebest\Collection\Collection;
 
         <?php if ($key === 'third_party_services' && ($map_providers->isNotEmpty() || $geo_providers->isNotEmpty())) : ?>
             <?php
-            // *** Mod: Anbieter, die ihre Server selbst erklaeren, kommen in die
-            // Tabelle. Alle uebrigen bleiben bei der bisherigen Aufzaehlung.
+            // *** Mod: providers that declare their servers go into the table.
+            // All others keep the previous plain list.
             $declares = static fn ($module): bool =>
                 $module instanceof ModuleExternalInterface && $module->externalEndpoints() !== [];
 
             $declared   = $map_providers->filter($declares);
-            $undeclared = $map_providers->reject($declares);
+            $undeclared = $map_providers->filter(static fn ($module): bool => !$declares($module));
             ?>
 
             <?php if ($declared->isNotEmpty() || $undeclared->isNotEmpty()) : ?>

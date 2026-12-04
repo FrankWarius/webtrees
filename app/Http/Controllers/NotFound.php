@@ -55,7 +55,7 @@ final class NotFound
         // The router only supplies a tree when the route has a {tree} parameter,
         // and an unknown URL has none. Without it the header has no navigation.
         $tree_service = Registry::container()->get(TreeService::class);
-        $default_tree = $tree_service->all()[Site::getPreference('DEFAULT_GEDCOM')] ?? $tree_service->all()->first();
+        $default_tree = $tree_service->all()->get(Site::getPreference('DEFAULT_GEDCOM')) ?? $tree_service->all()->first();
 
         if ($default_tree instanceof Tree) {
             Registry::container()->set(

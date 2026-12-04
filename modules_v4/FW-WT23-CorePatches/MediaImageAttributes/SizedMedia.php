@@ -13,7 +13,7 @@ namespace FrankWarius\CorePatches;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\MediaFile;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 class SizedMedia extends Media
 {
