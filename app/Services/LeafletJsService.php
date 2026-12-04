@@ -72,7 +72,9 @@ class LeafletJsService
                 'reset'      => view('icons/undo'),
                 'fullScreen' => $enter_fullscreen_icon . $exit_fullscreen_icon,
             ],
-            'mapProviders' => $map_providers,
+            // *** Mod: the new Collection is not JsonSerializable, json_encode()
+            // would turn it into {} and the map would have no layers.
+            'mapProviders' => $map_providers->array(),
         ];
     }
 }
