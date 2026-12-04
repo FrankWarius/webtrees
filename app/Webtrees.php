@@ -49,7 +49,6 @@ use Fisharebest\Webtrees\Factories\TimestampFactory;
 use Fisharebest\Webtrees\Factories\XrefFactory;
 use Fisharebest\Webtrees\GedcomFilters\GedcomEncodingFilter;
 use Fisharebest\Webtrees\Http\Middleware\BadBotBlocker;
-use Fisharebest\Webtrees\Http\Middleware\BaseUrl;
 use Fisharebest\Webtrees\Http\Middleware\BootModules;
 use Fisharebest\Webtrees\Http\Middleware\CheckForMaintenanceMode;
 use Fisharebest\Webtrees\Http\Middleware\CheckForNewVersion;
@@ -86,6 +85,7 @@ use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestFactoryInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
@@ -169,12 +169,12 @@ class Webtrees
         // *** Mod: sperrt Robots, die gegen robots.txt verstossen. Steht vor
         // UseDatabase, damit eine abgewiesene Anfrage keine Verbindung aufbaut.
         RobotsTxtBlocker::class,
+        CheckForMaintenanceMode::class,
         UseDatabase::class,
         DebugLogger::class,
         UpdateDatabaseSchema::class,
         UseSession::class,
         UseLanguage::class,
-        CheckForMaintenanceMode::class,
         UseTheme::class,
         DoHousekeeping::class,
         HandleApplicationExceptions::class,
