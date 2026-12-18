@@ -1,6 +1,9 @@
 .phpunit.cache/
 
-/modules_v4/
+/modules_v4/*
+!/modules_v4/Pure-Theme/
+!/modules_v4/Warius-footer/
+!/modules_v4/FW-*/
 
 /node_modules/
 
@@ -20,3 +23,7 @@
 /tests/clover.xml
 /tests/coverage
 /vendor/
+.vscode/launch.json
+
+web.old.config
+MyInfo.php
