@@ -23,7 +23,6 @@
 /tests/clover.xml
 /tests/coverage
 /vendor/
+
 .vscode/launch.json
 
-web.old.config
-MyInfo.php

@@ -117,4 +117,19 @@ class SessionDatabaseHandler implements SessionHandlerInterface
             ->where('session_time', '<', date('Y-m-d H:i:s', time() - $max_lifetime))
             ->delete();
     }
+
+    // *** Mod (temporaer): Rueckport aus webtrees main, Commit 3e0ae22 (#5505).
+    // PHP 8.6 verlangt diese Methoden. Entfaellt mit einem 2.2-Release, das PHP 8.6 unterstuetzt.
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- required by SessionHandlerInterface since PHP8.6
+    public function create_sid(): string
+    {
+        return session_create_id();
+    }
+
+    public function validateId(string $id): bool
+    {
+        return DB::table('session')
+            ->where('session_id', '=', $id)
+            ->exists();
+    }
 }
