@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotAuthorizedException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Services\UserService;
@@ -239,7 +240,9 @@ class Auth
             return $family;
         }
 
-        throw new HttpAccessDeniedException($message);
+        // *** Mod: 401, not 403 - the record exists and a signed-in member
+        // may see it. Applies to all check*Access() methods below.
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -268,7 +271,7 @@ class Auth
             return $header;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -302,7 +305,7 @@ class Auth
             return $individual;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -331,7 +334,7 @@ class Auth
             return $location;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -360,7 +363,7 @@ class Auth
             return $media;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -389,7 +392,7 @@ class Auth
             return $note;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -418,7 +421,7 @@ class Auth
             return $shared_note;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -447,7 +450,7 @@ class Auth
             return $record;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -476,7 +479,7 @@ class Auth
             return $repository;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -505,7 +508,7 @@ class Auth
             return $source;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -534,7 +537,7 @@ class Auth
             return $submitter;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**
@@ -563,7 +566,7 @@ class Auth
             return $submission;
         }
 
-        throw new HttpAccessDeniedException($message);
+        throw new HttpNotAuthorizedException($message);
     }
 
     /**

@@ -65,6 +65,7 @@ use Fisharebest\Webtrees\Http\Middleware\LoadRoutes;
 use Fisharebest\Webtrees\Http\Middleware\PublicFiles;
 use Fisharebest\Webtrees\Http\Middleware\ReadConfigIni;
 use Fisharebest\Webtrees\Http\Middleware\RegisterGedcomTags;
+use Fisharebest\Webtrees\Http\Middleware\RobotsTxtBlocker;
 use Fisharebest\Webtrees\Http\Middleware\Router;
 use Fisharebest\Webtrees\Http\Middleware\SecurityHeaders;
 use Fisharebest\Webtrees\Http\Middleware\DebugLogger;
@@ -159,6 +160,9 @@ class Webtrees
         ContentLength::class,
         CompressResponse::class,
         BadBotBlocker::class,
+        // *** Mod: sperrt Robots, die gegen robots.txt verstossen. Steht vor
+        // UseDatabase, damit eine abgewiesene Anfrage keine Verbindung aufbaut.
+        RobotsTxtBlocker::class,
         UseDatabase::class,
         DebugLogger::class,
         UpdateDatabaseSchema::class,
