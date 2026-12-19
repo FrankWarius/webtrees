@@ -64,4 +64,15 @@ class PureTheme extends MinimalTheme implements ModuleCustomInterface {
 
         return $stylesheets;
     }
+
+    /**
+     * *** Mod (aus 2.3.0-mod): Farbschema fuer Bootstrap fest auf hell.
+     * MinimalTheme liefert 'auto'; das Theme arbeitet mit festen Farbwerten,
+     * im Dunkelmodus (z. B. iOS) ergaebe das gemischt helle und dunkle Schrift
+     * auf dunklem Grund.
+     */
+    public function bootstrapColorScheme(): string
+    {
+        return 'light';
+    }
 };
