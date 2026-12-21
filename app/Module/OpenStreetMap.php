@@ -21,6 +21,9 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\I18N;
 
+use function strtolower;
+use function substr;
+
 /**
  * Class OpenStreetMap - use maps within webtrees
  */
@@ -28,10 +31,21 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
 {
     use ModuleMapProviderTrait;
 
+    private const OSM_REFERRER_POLICY = 'strict-origin-when-cross-origin';
+
+    private const LAYER_MAPNIK = 'OpenStreetMapsMapnik';
+    private const LAYER_GERMAN = 'OpenStreetMapsDeutsch';
+    private const LAYER_FRENCH = 'OpenStreetMapsFrench';
+
+    // The German and French tile servers render place names in those languages.
+    // Use them by default when the interface is in the matching language.
+    private const DEFAULT_LAYER_BY_LANGUAGE = [
+        'de' => self::LAYER_GERMAN,
+        'fr' => self::LAYER_FRENCH,
+    ];
+
     /**
      * Name of the map provider.
-     *
-     * @return string
      */
     public function description(): string
     {
@@ -43,8 +57,6 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
 
     /**
      * Name of the map provider.
-     *
-     * @return string
      */
     public function title(): string
     {
@@ -58,86 +70,55 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
      */
     public function leafletJsTileLayers(): array
     {
-        $proxyBase = '/osm-proxy/';
-        $osmBase  = "https://tile.openstreetmap.";
-
-        $validSeconds = 600; // Gültigkeit des Tokens
-        $secret = getenv('OSM_SIG_SECRET') ?: 'E)p=ra;0X^aW5PogT<h<NbP7QfmO{IG9';
-
-        $exp   = time() + $validSeconds;
-        $nonce = bin2hex(random_bytes(12));
-
-        // Session-Cookie für Token-Bindung
-        $sid   = $_COOKIE['__Secure-WT-ID'] ?? '';
-        $base = ($sid === '') ? $osmBase : $proxyBase;
-
-        // Token: nonce|exp|sid|style
-        $makeTok = function (string $style) use ($secret, $exp, $nonce, $sid): string {
-            $data = $nonce . '|' . $exp . '|' . $sid . '|' . $style;
-            $raw  = hash_hmac('sha256', $data, $secret, true);
-            return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
-        };
-
-        // Query-Strings pro Style
-        $urlOrg = $base . 'org/{z}/{x}/{y}.png?' .
-            http_build_query([
-                'exp'   => $exp,
-                'n'     => $nonce,
-                'tok'   => $makeTok('org')
-            ]);
-        $urlDe  = $base . 'de/{z}/{x}/{y}.png?' .
-            http_build_query([
-                'exp'   => $exp,
-                'n'     => $nonce,
-                'tok'   => $makeTok('de')
-            ]);
-        $urlFr  =  $base . 'fr/osmfr/{z}/{x}/{y}.png?' .
-            http_build_query([
-                'exp'   => $exp,
-                'n'     => $nonce,
-                'tok'   => $makeTok('fr')
-            ]);
+        $default_layer = $this->defaultLayer();
 
         return [
             (object) [
                 'attribution' => 'Map data ©<a href="https://www.openstreetmap.org">OpenStreetMap</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC-BY-SA</a>',
-                'default'     => false,
+                'default'     => $default_layer === self::LAYER_MAPNIK,
                 'label'       => 'Mapnik',
+                'referrerPolicy' => self::OSM_REFERRER_POLICY,
                 'maxZoom'     => 19,
                 'minZoom'     => 2,
-                'subdomains'  => ['a', 'b', 'c'],
-                'keepBuffer'  => 2,
-                'updateWhenIdle' => true,
-                'updateWhenZooming' => false,
-                'url'         => $urlOrg,
-                'localName'   => 'OpenStreetMapsMapnik',
+                'url'         => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                'localName'   => self::LAYER_MAPNIK,
             ],
             (object) [
                 'attribution' => 'Map data ©<a href="https://www.openstreetmap.org">Karte hergestellt aus OpenStreetMap-Daten</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC-BY-SA</a>',
-                'default'     => true,
+                'default'     => $default_layer === self::LAYER_GERMAN,
                 'label'       => 'Deutsch',
+                'referrerPolicy' => self::OSM_REFERRER_POLICY,
                 'maxZoom'     => 20,
                 'minZoom'     => 2,
-                'subdomains'  => ['a', 'b', 'c'],
-                'keepBuffer'  => 2,
-                'updateWhenIdle' => true,
-                'updateWhenZooming' => false,
-                'url'         => $urlDe,
-                'localName'   => 'OpenStreetMapsDeutsch',
+                'url'         => 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+                'localName'   => self::LAYER_GERMAN,
             ],
             (object) [
                 'attribution' => 'Map data ©<a href="https://www.openstreetmap.org">OpenStreetMap</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC-BY-SA</a>',
-                'default'     => false,
+                'default'     => $default_layer === self::LAYER_FRENCH,
                 'label'       => 'Français',
+                'referrerPolicy' => self::OSM_REFERRER_POLICY,
                 'maxZoom'     => 20,
                 'minZoom'     => 2,
+                // The French server requires the subdomain form.
+                // Only the .org and .de servers serve tiles from the canonical hostname.
                 'subdomains'  => ['a', 'b', 'c'],
-                'keepBuffer'  => 2,
-                'updateWhenIdle' => true,
-                'updateWhenZooming' => false,
-                'url'         => $urlFr,
-                'localName'   => 'OpenStreetMapsFrench',
+                'url'         => 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                'localName'   => self::LAYER_FRENCH,
             ],
         ];
+    }
+
+    /**
+     * The tile layer to use when the visitor has not chosen one.
+     *
+     * Note that this only applies to visitors without a stored preference;
+     * a layer chosen in the map's layer control takes precedence.
+     */
+    private function defaultLayer(): string
+    {
+        $language = strtolower(substr(I18N::languageTag(), 0, 2));
+
+        return self::DEFAULT_LAYER_BY_LANGUAGE[$language] ?? self::LAYER_MAPNIK;
     }
 }
