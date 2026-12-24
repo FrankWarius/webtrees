@@ -12,9 +12,11 @@ namespace MyWariusTheme;
 use Fisharebest\Webtrees\Module\MinimalTheme;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomTrait;
+use Fisharebest\Webtrees\Module\ModuleGlobalInterface;
 use Fisharebest\Webtrees\View;
 
-class PureTheme extends MinimalTheme implements ModuleCustomInterface {
+class PureTheme extends MinimalTheme implements ModuleCustomInterface, ModuleGlobalInterface
+{
     use ModuleCustomTrait;
 
     /**
@@ -34,7 +36,7 @@ class PureTheme extends MinimalTheme implements ModuleCustomInterface {
         View::registerNamespace($this->name(), $this->resourcesFolder() . 'views/');
 
         // Replace an existing view with our own version.
-     //???   View::registerCustomView('::chart-box', $this->name() . '::chart-box');
+        //???   View::registerCustomView('::chart-box', $this->name() . '::chart-box');
     }
 
     /**
@@ -60,19 +62,36 @@ class PureTheme extends MinimalTheme implements ModuleCustomInterface {
         // Only files in the /public/ folder will be accessible via the webserver.
         // Since modules cannot copy their files to the /public/ folder, they need to provide them via a callback.
         $stylesheets[] = $this->assetUrl('css/Pure.css');
-        $stylesheets[] = $this->assetUrl('css/Osm-Tile-Fix.css');
+        $stylesheets[] = $this->assetUrl('css/Patch-23.css');
 
         return $stylesheets;
     }
 
     /**
-     * *** Mod (aus 2.3.0-mod): Farbschema fuer Bootstrap fest auf hell.
-     * MinimalTheme liefert 'auto'; das Theme arbeitet mit festen Farbwerten,
-     * im Dunkelmodus (z. B. iOS) ergaebe das gemischt helle und dunkle Schrift
-     * auf dunklem Grund.
+     * Farbschema fuer Bootstrap. Fest auf hell, weil das Theme
+     * durchgehend mit festen Farbwerten arbeitet und im Dunkelmodus
+     * Schwarz auf Schwarz ergaebe.
      */
     public function bootstrapColorScheme(): string
     {
         return 'light';
+    }
+
+    /**
+     * Aus ModuleGlobalInterface. Wird im Layout vor den Skripten
+     * ausgegeben, hier nicht gebraucht.
+     */
+    public function headContent(): string
+    {
+        return '';
+    }
+
+    /**
+     * Aus ModuleGlobalInterface. Wird im Layout nach vendor.min.js und
+     * webtrees.min.js ausgegeben, Leaflet steht also bereit.
+     */
+    public function bodyContent(): string
+    {
+        return '<script src="' . e($this->assetUrl('js/OsmMapScale.js')) . '"></script>';
     }
 };
