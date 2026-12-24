@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Aura\Router\Route;
 use Fig\Http\Message\StatusCodeInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Middleware\BadBotBlocker;
@@ -37,6 +38,11 @@ final class NotFound implements RequestHandlerInterface
         if ($request->getAttribute(BadBotBlocker::ROBOT_ATTRIBUTE_NAME) !== null) {
             return response('', StatusCodeInterface::STATUS_NOT_FOUND);
         }
+
+        // *** Mod: Ohne Treffer im Router fehlt das Attribut "route", das Layout
+        // und Menues fuer die Fehlerseite brauchen. Eine benannte leere Route
+        // ergibt die Body-Klasse wt-route-NotFound.
+        $request = $request->withAttribute('route', (new Route())->name(self::class));
 
         // Need the request to generate a route/error page.
         Registry::container()->set(ServerRequestInterface::class, $request);
