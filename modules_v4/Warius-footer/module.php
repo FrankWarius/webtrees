@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example footer with a link to a page of information.
+ * Warius footer: copyright notice at the bottom of every page.
  */
 
 declare(strict_types=1);
@@ -14,7 +14,6 @@ use Fisharebest\Webtrees\Module\ModuleCustomTrait;
 use Fisharebest\Webtrees\Module\ModuleFooterInterface;
 use Fisharebest\Webtrees\Module\ModuleFooterTrait;
 use Fisharebest\Webtrees\View;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 return new class extends AbstractModule implements ModuleCustomInterface, ModuleFooterInterface {
@@ -57,22 +56,6 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
      */
     public function getFooter(ServerRequestInterface $request): string
     {
-        $url = route('module', ['module' => $this->name(), 'action' => 'Page']);
-
-        return view($this->name() . '::footer', ['url' => $url]);
-    }
-
-    /**
-     * Generate the page that will be shown when we click the link in the footer.
-     *
-     * @param ServerRequestInterface $request
-     *
-     * @return ResponseInterface
-     */
-    public function getPageAction(ServerRequestInterface $request): ResponseInterface
-    {
-        return $this->viewResponse($this->name() . '::page', [
-            'title' => $this->title(),
-        ]);
+        return view($this->name() . '::footer');
     }
 };
