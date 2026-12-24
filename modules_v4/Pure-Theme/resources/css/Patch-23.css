@@ -1,0 +1,14 @@
+/* Patch-23 — Ausgleich fuer Fehler im Kern von webtrees 2.3.0.
+   Nach Pure.css laden. Erlaeuterungen in Theme-Notizen.md */
+
+
+/* --- modules/media-list/page.phtml ---------------------------------- */
+.wt-route-MediaListModule .card-body {
+  flex-grow: 0;
+}
+
+.wt-route-MediaListModule .card-footer {
+  background-color: transparent;
+  border-top: 0;
+  padding-top: 0;
+}
