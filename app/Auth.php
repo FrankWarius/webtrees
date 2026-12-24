@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotAuthorizedException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Services\UserService;
@@ -230,7 +231,9 @@ class Auth
         }
 
         if (!$family->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            // *** Mod: 401, not 403 - the record exists and a signed-in member
+            // may see it. Applies to all check*Access() methods below.
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -261,7 +264,7 @@ class Auth
         }
 
         if (!$header->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -297,7 +300,7 @@ class Auth
         }
 
         if (!$individual->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -328,7 +331,7 @@ class Auth
         }
 
         if (!$location->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -359,7 +362,7 @@ class Auth
         }
 
         if (!$media->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -390,7 +393,7 @@ class Auth
         }
 
         if (!$note->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -421,7 +424,7 @@ class Auth
         }
 
         if (!$shared_note->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -452,7 +455,7 @@ class Auth
         }
 
         if (!$record->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -483,7 +486,7 @@ class Auth
         }
 
         if (!$repository->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -514,7 +517,7 @@ class Auth
         }
 
         if (!$source->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -545,7 +548,7 @@ class Auth
         }
 
         if (!$submitter->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
@@ -576,7 +579,7 @@ class Auth
         }
 
         if (!$submission->canShow()) {
-            throw new HttpAccessDeniedException($message);
+            throw new HttpNotAuthorizedException($message);
         }
 
         if ($edit) {
