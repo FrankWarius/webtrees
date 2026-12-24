@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
-use Fig\Http\Message\RequestMethodInterface;
 use Fig\Http\Message\StatusCodeInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Middleware\BadBotBlocker;
@@ -28,9 +27,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-use function redirect;
 use function response;
-use function route;
 
 final class NotFound implements RequestHandlerInterface
 {
@@ -44,10 +41,8 @@ final class NotFound implements RequestHandlerInterface
         // Need the request to generate a route/error page.
         Registry::container()->set(ServerRequestInterface::class, $request);
 
-        if ($request->getMethod() !== RequestMethodInterface::METHOD_GET) {
-            throw new HttpNotFoundException();
-        }
-
-        return redirect(url: route(route_name: HomePage::class));
+        // *** Mod: 404 statt Umleitung auf die Startseite, wie in 2.3.
+        // Den Standard-Baum fuer die Fehlerseite setzt HandleExceptions.
+        throw new HttpNotFoundException();
     }
 }
