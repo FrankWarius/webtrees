@@ -1,129 +1,274 @@
+/* Pure — webtrees-Theme, 2.3.0. Erlaeuterungen in Notes.md */
+
+
+/* --- Schrift Inter, selbst gehostet, SIL OFL 1.1 -------------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("Asset?asset=fonts%2FInter-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("Asset?asset=fonts%2FInter-Bold.woff2") format("woff2");
+}
+
+
+/* --- Grundwerte ---------------------------------------------------- */
 :root {
-  --bs-body-font-family: var(--bs-font-sans-serif);
+  --bs-body-font-family: "Inter", var(--bs-font-sans-serif);
   --bs-body-font-size: 1rem;
   --bs-body-font-weight: 400;
-  --bs-body-line-height: 105%;
+  --bs-body-line-height: 1.05;
 
-  /* check */
-  --bs-gutter-x : 0.4rem;
-  --bs-gutter-y : 0rem;
-  
+  --bs-gutter-x: 0.4rem;
+  --bs-gutter-y: 0rem;
+
   --chart-line-radius: 1rem;
   --chart-line: solid gray thin;
-  --link-color-hover: black;
+
   --link-color: black;
-  --link-decoration-hover: underline;
+  --link-color-hover: #104e8b;
   --link-decoration: none;
+  --link-decoration-hover: underline;
 }
 
-/* proofed */
-header{
+
+/* --- Kopfbereich --------------------------------------------------- */
+header {
   border-bottom: 1pt solid black;
 }
-.h1, h1 {
+
+
+/* --- Ueberschriften ------------------------------------------------ */
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.h1,
+h1 {
+  font-size: 170%;
+}
+
+.h2,
+h2 {
   font-size: 160%;
 }
-.h2, h2 {
-  font-size: 140%;
+
+.h3,
+h3 {
+  font-size: 150%;
 }
-.h3, h3 {
+
+.h4,
+h4 {
   font-size: 130%;
 }
-.h4, h4 {
+
+.h5,
+h5 {
   font-size: 120%;
 }
-.h5, h5 {
-  font-size: 110%;
-}
-.h6, h6 {
+
+.h6,
+h6 {
   font-size: 100%;
 }
-p, [dir] p {
+
+
+/* --- Fliesstext ---------------------------------------------------- */
+p,
+[dir] p {
   margin-top: 0.2rem;
   margin-bottom: 0.4rem;
 }
-table{
+
+
+/* --- Tabellen ------------------------------------------------------ */
+table {
   border-collapse: collapse;
 }
-[dir] tbody, [dir] td, [dir] tfoot, [dir] th, [dir] thead, [dir] tr {
-    border:inherit;
+
+tbody {
+  vertical-align: top;
 }
-.card-header{
-  font-weight: 500;
+
+[dir] tbody,
+[dir] td,
+[dir] tfoot,
+[dir] th,
+[dir] thead,
+[dir] tr {
+  border: inherit;
 }
-.card{
-  --bs-card-border-color: black;
+
+.table,
+[dir] .table {
+  border: solid var(--bs-table-border-color) thin;
 }
-.table, [dir] .table{
-  border: solid lightslategray thin;
-}
-th, [dir] th{
+
+th,
+[dir] th {
   font-weight: 500;
 }
 
-.wt-table-surname{
+[dir] table:not([cellpadding]) td,
+[dir] table:not([cellpadding]) th {
+  padding: 0.2rem 0.4rem;
+}
+
+
+/* --- Karten -------------------------------------------------------- */
+.card {
+  --bs-card-border-color: black;
+  --bs-card-spacer-y: 0.1rem;
+  --bs-card-spacer-x: 0.25rem;
+  --bs-card-cap-padding-x: calc(var(--bs-gutter-x) * 0.5);
+  --bs-card-cap-padding-y: calc(var(--bs-gutter-y) * 0.5);
+}
+
+.card-header {
+  font-weight: 500;
+}
+
+[dir] .card-header {
+  padding: var(--bs-card-cap-padding-y) var(--bs-card-cap-padding-x);
+}
+
+
+/* --- Form ---------------------------------------------------------- */
+.form-control,
+[dir] .form-control {
+  padding: .2rem .4rem;
+}
+
+
+/* --- Raster -------------------------------------------------------- */
+.row {
+  --bs-gutter-x: 0.4rem;
+  --bs-gutter-y: 0rem;
+}
+
+
+/* --- Akkordeon ----------------------------------------------------- */
+.accordion {
+  --bs-accordion-btn-padding-x: calc(var(--bs-gutter-x) * 0.5);
+  --bs-accordion-btn-padding-y: 0.25rem;
+}
+
+[dir] .accordion-button,
+[dir] .accordion-body {
+  padding: var(--bs-accordion-btn-padding-y) var(--bs-accordion-btn-padding-x);
+}
+
+
+/* --- DataTables 2 -------------------------------------------------- */
+[dir] div.dt-container div.dt-layout-full> :only-child {
+  margin: inherit;
+}
+
+
+/* --- webtrees-eigene Bausteine ------------------------------------- */
+.wt-table-surname {
   width: auto;
 }
-.wt-facts-table{
+
+.wt-facts-table {
   width: 100%;
 }
 
-/* Check */
+[dir] .wt-facts-table th,
+[dir] .wt-facts-table td {
+  padding: var(--bs-gutter-x) 0.1rem;
+}
 
-.row{
-  --bs-gutter-x : .4rem;
-  --bs-gutter-y : 0rem;
-}
-.accordion{
-  --bs-accordion-btn-padding-x: calc(var(--bs-gutter-x) * .5);
-  --bs-accordion-btn-padding-y: .25rem;
-}
-[dir] .accordion-button, [dir] .accordion-body{
-  padding: var(--bs-accordion-btn-padding-x) var(--bs-accordion-btn-padding-y);
+[dir] .wt-facts-table th {
+  width: 30%;
 }
 
 .wt-chart-box {
   line-height: 1.02;
 }
+
 [dir] .wt-header-wrapper {
   background: none;
 }
+
 .wt-site-title {
   order: 4;
   flex: 0 0 calc(100%);
   font-size: x-large;
   font-weight: bold;
   color: black;
+  margin-bottom: .1rem !important;
 }
+
 .wt-header-search {
   order: 3;
   align-items: flex-end;
 }
+
 .wt-secondary-navigation {
   order: 2;
   flex-grow: 1;
   flex-direction: column;
   flex-wrap: wrap-reverse;
 }
+
+[dir] .wt-user-menu{
+  margin-left: -0.5rem;
+}
+
+[dir] .wt-user-menu .nav-link {
+    padding: .25rem .5rem;
+}
+
 .wt-page-title {
   font-weight: 650;
 }
-.wt-main-blocks, .wt-side-blocks {
-  --bs-gutter-y :  0.4rem;
+
+[dir] .wt-main-container{
+  padding: 0.5rem 0.75 rem;
 }
+
+.wt-main-blocks,
+.wt-side-blocks {
+  --bs-gutter-y: 0.4rem;
+}
+
 [dir] .wt-block {
   margin-bottom: var(--bs-gutter-y) !important;
 }
-[dir] .wt-facts-table th, [dir] .wt-facts-table td{
-  padding: var(--bs-gutter-x)  .1rem;
-}
-[dir] .wt-facts-table th{
-  width: 30%;
-}
+
 .wt-footers {
-  font-size: calc(var(--bs-body-font-size) * .8);
+  font-size: calc(var(--bs-body-font-size) * 0.8);
   padding-bottom: 0.25rem;
 }
+
+[dir] .my-2 {
+  margin-bottom: .2rem !important;
+  margin-top: .2rem !important;
+}
+
+
+/* --- Schaltflaechen ------------------------------------------------ */
 .btn {
   --bs-btn-padding-x: 0.2rem;
   --bs-btn-padding-y: var(--bs-btn-padding-x);
@@ -131,22 +276,69 @@ th, [dir] th{
   --bs-btn-font-weight: var(--bs-body-font-weight);
   --bs-btn-line-height: var(--bs-body-line-height);
 }
-.card{
-  --bs-card-spacer-y: 0.1rem;
-  --bs-card-spacer-x: 0.25rem;
-  --bs-card-cap-padding-x : calc(var(--bs-gutter-x) * .5);
-  --bs-card-cap-padding-y : calc(var(--bs-gutter-y) * .5);
+
+
+/* --- Karten (Leaflet) ---------------------------------------------- */
+[dir] .leaflet-bottom .leaflet-control-scale {
+  margin-bottom: 1.25rem;
 }
-[dir] .card-header {
-  padding: var(--bs-card-cap-padding-x) var(--bs-card-cap-padding-y)
+
+.leaflet-container {
+  margin-bottom: 0.5rem;
 }
-.row, [dir].row {
-  padding: calc(--bs-gutter-x *.5) calc(--bs-gutter-y *.0);
-  margin: calc(--bs-gutter-x *.5) calc(--bs-gutter-y *.0);
+
+
+/* --- Drittanbieter-Tabelle, modules/privacy-policy/page.phtml ------- */
+.wt-external-endpoints a {
+  color: var(--link-color-hover);
+}
+
+
+/* --- Statistikblock, modules/gedcom-stats/statistics.phtml ---------- */
+@media (min-width: 576px) {
+  .wt-block-content-gedcom_stats .row > .col:first-child {
+    flex: 0 0 auto;
+    width: auto;
   }
-[dir] .table>:not(caption)>*>* {
-  padding: .1rem
 }
-[dir] div.dt-container div.dt-layout-full>:only-child {
-  margin: inherit;
+
+.wt-block-content-gedcom_stats .row > .col:first-child .wt-facts-table {
+  width: auto;
+}
+
+.wt-block-content-gedcom_stats .row > .col:first-child .wt-facts-table td {
+  text-align: end;
+  width: 1%;
+}
+
+
+/* --- Nachnamenliste, lists/surnames-table.phtml --------------------- */
+.wt-table-surname td.text-center {
+  text-align: end !important;
+}
+
+
+/* --- Nachrichtenblock, modules/user-messages/user-messages.phtml ---- */
+.wt-block-content-user_messages table {
+  table-layout: fixed;
+}
+
+.wt-block-content-user_messages th:nth-child(1) {
+  width: 10%;
+}
+
+.wt-block-content-user_messages th:nth-child(2) {
+  width: 45%;
+}
+
+.wt-block-content-user_messages th:nth-child(3) {
+  width: 20%;
+}
+
+.wt-block-content-user_messages th:nth-child(4) {
+  width: 25%;
+}
+
+.wt-block-content-user_messages td:nth-child(4) {
+  overflow-wrap: anywhere;
 }
