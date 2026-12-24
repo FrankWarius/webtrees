@@ -20,11 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
 use Exception;
+use Fig\Http\Message\StatusCodeInterface;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\UpgradeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
@@ -64,6 +66,20 @@ final class LoginAction implements RequestHandlerInterface
         } catch (Exception $ex) {
             // Failed to log in.
             FlashMessages::addMessage($ex->getMessage(), 'danger');
+
+            // *** Mod: render the login page instead of redirecting to it, and
+            // send a 4xx status. A failed sign-in is then a single line in the
+            // web-server log and can be counted there. Without a tree the login
+            // page itself redirects, so that case keeps the redirect.
+            if ($tree !== null) {
+                $login_request = $request->withQueryParams([
+                    'username' => $username,
+                    'url'      => $url,
+                ]);
+
+                return Registry::container()->get(LoginPage::class)->handle($login_request)
+                    ->withStatus(StatusCodeInterface::STATUS_FORBIDDEN);
+            }
 
             return redirect(route(LoginPage::class, [
                 'tree'     => $tree?->name(),
