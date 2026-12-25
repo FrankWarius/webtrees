@@ -60,7 +60,8 @@ class ResponseFactory implements ResponseFactoryInterface
     public function redirect(
         string $route_name,
         array $parameters = [],
-        HttpStatusCode $status = HttpStatusCode::Found
+        // *** Mod 25.12.26: 301 statt 302 als Vorgabe, seit 23.11.2024 in 2.2.x
+        HttpStatusCode $status = HttpStatusCode::MovedPermanently
     ): ResponseInterface {
         $url = Registry::routeFactory()->route($route_name, $parameters);
 

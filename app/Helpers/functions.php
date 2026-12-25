@@ -98,7 +98,8 @@ function csrf_token(): string
     return WebtreesSession::getCsrfToken();
 }
 
-function redirect(string $url, HttpStatusCode $code = HttpStatusCode::Found): ResponseInterface
+// *** Mod 25.12.26: 301 statt 302 als Vorgabe, seit 23.11.2024 in 2.2.x
+function redirect(string $url, HttpStatusCode $code = HttpStatusCode::MovedPermanently): ResponseInterface
 {
     $response_factory = Registry::container()->get(ResponseFactoryInterface::class);
 
