@@ -38,7 +38,7 @@ use function substr;
 use const PHP_URL_PATH;
 
 /**
- * *** Mod: Sperrt Anfragen, die sich nicht an robots.txt halten.
+ * *** Mod 25.12.26: Sperrt Anfragen, die sich nicht an robots.txt halten.
  *
  * Gesperrt wird nicht, wer auf einer Namensliste steht, sondern wer sich
  * falsch verhaelt. Erkennungsmerkmal ist das Attribut, das BadBotBlocker
@@ -84,6 +84,7 @@ class RobotsTxtBlocker implements MiddlewareInterface
         'ancestors',
         'anniversary-ics',
         'branches',
+        'calendar',
         'compact',
         'contact',
         'descendants',

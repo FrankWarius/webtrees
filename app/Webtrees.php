@@ -166,7 +166,7 @@ class Webtrees
         ContentLength::class,
         CompressResponse::class,
         BadBotBlocker::class,
-        // *** Mod: sperrt Robots, die gegen robots.txt verstossen. Steht vor
+        // *** Mod 25.12.26: sperrt Robots, die gegen robots.txt verstossen. Steht vor
         // UseDatabase, damit eine abgewiesene Anfrage keine Verbindung aufbaut.
         RobotsTxtBlocker::class,
         CheckForMaintenanceMode::class,

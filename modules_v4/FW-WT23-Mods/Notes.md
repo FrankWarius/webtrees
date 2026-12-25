@@ -1,7 +1,8 @@
 # FW-WT23-Mods — Notizen
 
-Eigene Anpassungen an webtrees, unabhängig vom Theme. Löst
-`FW-WT23-CorePatches` schrittweise ab.
+Eigene Anpassungen an webtrees, unabhängig vom Theme. Hat
+`FW-WT23-CorePatches` abgelöst, deren Anpassungen stehen seit 25.12.26
+direkt im Kern.
 
 Liegt im Modulwurzelverzeichnis, also nicht über die Asset-Route erreichbar.
 

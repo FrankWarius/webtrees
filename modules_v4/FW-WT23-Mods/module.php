@@ -11,7 +11,8 @@
  * CSS und JS liegen unter resources/<Ordnername>/, weil die Asset-Route alles
  * unterhalb von resources/ ausliefert.
  *
- * Löst FW-WT23-CorePatches schrittweise ab. Begründungen in Notes.md.
+ * Hat FW-WT23-CorePatches abgelöst, deren Anpassungen stehen seit 25.12.26
+ * direkt im Kern. Begründungen in Notes.md.
  */
 
 declare(strict_types=1);
