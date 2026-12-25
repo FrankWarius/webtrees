@@ -282,7 +282,7 @@ th,
 /* Attribution stays to the right of the scale bar and wraps there,
    instead of running underneath it. */
 [dir] .leaflet-bottom .leaflet-control-attribution {
-  max-width: calc(100% - 7rem);
+  margin-left: 105px;
 }
 
 .leaflet-container {
