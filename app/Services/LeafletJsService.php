@@ -45,6 +45,9 @@ class LeafletJsService
             // decides, and there Esri comes before OpenStreetMap.
             ->sort(static fn (ModuleMapProviderInterface $x, ModuleMapProviderInterface $y): int =>
                 ($x->name() === 'openstreetmap' ? 0 : 1) <=> ($y->name() === 'openstreetmap' ? 0 : 1))
+            // sort() keeps the keys, so renumber them - otherwise json_encode()
+            // produces an object instead of a list and no layer is shown.
+            ->values()
             ->map(static fn (ModuleMapProviderInterface $map_provider): object => (object) [
                 'children'  => $map_provider->leafletJsTileLayers(),
                 'collapsed' => true,
