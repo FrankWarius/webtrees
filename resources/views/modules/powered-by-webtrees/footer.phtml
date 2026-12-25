@@ -9,7 +9,8 @@ declare(strict_types=1);
 
 ?>
 <div class="wt-footer wt-footer-powered-by text-center my-2">
-    <a href="<?= e($url) ?>" class="wt-footer-powered-by-webtrees" dir="ltr">
+    <?php /* *** Mod 25.12.26: webtrees.net in a new tab */ ?>
+    <a href="<?= e($url) ?>" class="wt-footer-powered-by-webtrees" dir="ltr" target="_blank" rel="noopener noreferrer">
         <?= e($name) ?>
     </a>
 </div>
