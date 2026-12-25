@@ -97,17 +97,25 @@ class Family extends GedcomRecord
      */
     protected function canShowByType(AccessLevel $access_level): bool
     {
-        // Hide a family if any member is private
+        // *** Mod 25.12.26: show a family if any member can be shown, instead of
+        // hiding it if any member is private. The others appear as "private".
+        // Whether a member is shown by name is still up to Individual::canShow().
         preg_match_all('/\n1 (?:CHIL|HUSB|WIFE) @(' . Gedcom::REGEX_XREF . ')@/', $this->gedcom, $matches);
+
+        // A family without member links keeps the original behaviour.
+        if ($matches[1] === []) {
+            return true;
+        }
+
         foreach ($matches[1] as $match) {
             $individual = Registry::individualFactory()->make($match, $this->tree);
 
-            if ($individual instanceof Individual && !$individual->canShow($access_level)) {
-                return false;
+            if ($individual instanceof Individual && $individual->canShow($access_level)) {
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     /**

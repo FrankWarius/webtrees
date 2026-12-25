@@ -160,11 +160,10 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         $tree = $individual->tree();
 
         $default_parameters = [
-            // *** Mod: Einstieg ueber Vorfahren. RELATIONSHIP_ANCESTORS ist eine
-            // Beschraenkung, keine Vorgabe - als Startwert benutzt liefert sie die
-            // teure Suche ueber beliebige Beziehungen. Umstellen geht im Formular.
-            'ancestors' => 1,
-            'recursion' => (int) $tree->getPreference('RELATIONSHIP_RECURSION', static::DEFAULT_RECURSION),
+            'ancestors' => (int) $tree->getPreference('RELATIONSHIP_ANCESTORS', static::DEFAULT_ANCESTORS),
+            // *** Mod 25.12.26: Erster Durchlauf mit der engsten Beziehung. Danach wie
+            // gehabt durch Benutzer auswaehlbar (RELATIONSHIP_RECURSION ist Obergrenze).
+            'recursion' => 0,
         ];
 
         return route(static::class, [

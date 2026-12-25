@@ -34,6 +34,8 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
 
     private const OSM_REFERRER_POLICY = 'strict-origin-when-cross-origin';
 
+    // *** Mod 25.12.26: default layer by interface language (de/fr), see
+    // defaultLayer(); .org and .de tile hosts without {s}.
     private const LAYER_MAPNIK = 'OpenStreetMapsMapnik';
     private const LAYER_GERMAN = 'OpenStreetMapsDeutsch';
     private const LAYER_FRENCH = 'OpenStreetMapsFrench';
@@ -71,6 +73,8 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
      */
     public function leafletJsTileLayers(): array
     {
+        // *** Mod 25.12.26: default layer follows the interface language; .org and
+        // .de without {s} (canonical hostnames), .de with maxZoom 20.
         $default_layer = $this->defaultLayer();
 
         return [

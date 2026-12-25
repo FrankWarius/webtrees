@@ -44,7 +44,7 @@ final class NotFound
     }
 
     /**
-     * *** Mod: robots get an empty response, and the error page needs a tree.
+     * *** Mod 25.12.26: robots get an empty response, and the error page needs a tree.
      */
     private function notFound(ServerRequestInterface $request): ResponseInterface
     {

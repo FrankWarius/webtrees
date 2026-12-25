@@ -125,7 +125,7 @@ final class Login
         } catch (Exception $ex) {
             FlashMessages::addMessage($ex->getMessage(), 'danger');
 
-            // *** Mod: render the login page instead of redirecting to it, and
+            // *** Mod 25.12.26: render the login page instead of redirecting to it, and
             // send a 4xx status. A failed sign-in is then a single line in the
             // web-server log and can be counted there.
             return $this->get($tree, $username, $url)

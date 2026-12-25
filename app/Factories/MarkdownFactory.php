@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Factories;
 
 use Fisharebest\Webtrees\CommonMark\CensusTableExtension;
+use Fisharebest\Webtrees\CommonMark\ShortLinkRenderer;
 use Fisharebest\Webtrees\CommonMark\XrefExtension;
 use Fisharebest\Webtrees\Contracts\MarkdownFactoryInterface;
 use Fisharebest\Webtrees\Tree;
@@ -28,6 +29,7 @@ use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\CommonMark\Renderer\Inline\LinkRenderer;
+use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
@@ -60,6 +62,13 @@ class MarkdownFactory implements MarkdownFactoryInterface
         'renderer'           => [
             'soft_break' => self::BREAK,
         ],
+        // *** Mod 25.12.26: external links open in a new window.
+        'external_link'      => [
+            'open_in_new_window' => true,
+            'nofollow'           => 'external',
+            'noopener'           => 'external',
+            'noreferrer'         => 'external',
+        ],
     ];
 
     protected const array CONFIG_MARKDOWN = [
@@ -87,9 +96,12 @@ class MarkdownFactory implements MarkdownFactoryInterface
         $environment->addRenderer(Document::class, new DocumentRenderer());
         $environment->addRenderer(Paragraph::class, new ParagraphRenderer());
         $environment->addRenderer(Text::class, new TextRenderer());
-        $environment->addRenderer(Link::class, new LinkRenderer());
+        // *** Mod 25.12.26: link text shortened to scheme, host and path.
+        $environment->addRenderer(Link::class, new ShortLinkRenderer());
         $environment->addRenderer(Newline::class, new NewlineRenderer());
         $environment->addExtension(new AutolinkExtension());
+        // *** Mod 25.12.26: rel and target for external links, see CONFIG_AUTOLINK.
+        $environment->addExtension(new ExternalLinkExtension());
 
         // Optionally, create links to other records.
         if ($tree instanceof Tree) {

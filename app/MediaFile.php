@@ -170,6 +170,11 @@ class MediaFile
 
         if ($this->isImage()) {
             $image = '<img ' . Html::attributes($image_attributes + [
+                        // *** Mod 25.12.26: lazy loading, and the height reserves the
+                        // space before the image arrives. No width: "auto" is not
+                        // valid as an attribute, the aspect ratio gives the width.
+                        'loading'   => 'lazy',
+                        'height'    => (string) $height,
                         'draggable' => 'false',
                         'dir'       => 'auto',
                         'src'       => $src,

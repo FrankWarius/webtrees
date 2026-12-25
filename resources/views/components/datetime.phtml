@@ -16,6 +16,7 @@ use Fisharebest\Webtrees\I18N;
     </span>
 <?php else : ?>
     <span class="wt-timestamp" title="<?= e($timestamp->diffForHumans()) ?>" dir="auto">
-        <?= e($timestamp->isoFormat('LLLL')) ?>
+        <?php // *** Mod 25.12.26: llll instead of LLLL - abbreviated weekday and month ?>
+        <?= e($timestamp->isoFormat('llll')) ?>
     </span>
 <?php endif ?>

@@ -491,7 +491,9 @@ class WebRoutes
         $routes->add('/favicon.ico', FaviconIco::class);
         $routes->add('/robots.txt', RobotsTxt::class);
         $routes->add('/sitemap.xsl', SitemapXsl::class);
-        $routes->add('/sitemap.xml', SitemapIndexXml::class);
+        // *** Mod 25.12.26: Google Search Console no longer accepts /sitemap.xml for
+        // this domain. robots.txt follows via route(SitemapIndexXml::class).
+        $routes->add('/newsitemap.xml', SitemapIndexXml::class);
         $routes->add('/sitemap-{tree}-{type}-{page}.xml', SitemapDataXml::class);
     }
 }

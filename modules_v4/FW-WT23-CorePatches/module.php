@@ -64,12 +64,7 @@ return new class extends AbstractModule implements ModuleCustomInterface {
     private function patches(): array
     {
         return [
-            $this->loadPatch('SitemapUrl'),
-            $this->loadPatch('ShortMarkdown'),
             $this->loadPatch('RobotsTxt'),
-            $this->loadPatch('FamilyVisibility'),
-            $this->loadPatch('ShortDateTime'),
-            $this->loadPatch('MediaImageAttributes'),
         ];
     }
 

@@ -184,7 +184,7 @@ class Auth
         }
 
         if (!$family->canShow()) {
-            // *** Mod: 401, not 403 - the record exists and a signed-in member
+            // *** Mod 25.12.26: 401, not 403 - the record exists and a signed-in member
             // may see it. Applies to all check*Access() methods below.
             throw new HttpNotAuthorizedException(self::privateRecordMessage(I18N::translate('This family is private.')));
         }
