@@ -164,9 +164,6 @@ Kompakte Innenabstände, Schriftwerte aus den Grundwerten übernommen.
 Nicht zu verwechseln mit dem Abschnitt „Karten" weiter oben — der meint die
 Bootstrap-Cards. Hier geht es um die Landkarten.
 
-Maßstabsbalken und Quellenhinweis gehören seit 25.12.2026 zu `FW-WT23-Mods`
-(Mod `LeafletMapScale`), damit sie in jedem Theme gelten. Hier bleibt nur das Aussehen.
-
 `.leaflet-container { margin-bottom: 0.5rem }` gibt der Karte wieder Luft nach
 unten. In der Ortshierarchie schließt die Liste „alle Orte" sonst unmittelbar
 an den Kartenrand an. Bewusst am Container und nicht am umgebenden Block, damit
@@ -227,10 +224,6 @@ zusammen 100 Prozent ergeben — daher 10/45/20/25.
 `overflow-wrap: anywhere` in der letzten Spalte verhindert, dass lange Adressen
 in die Nachbarspalte laufen. Ohne das erzwingt die Mindestbreite der längsten
 Adresse eine breitere Spalte, und die Prozentwerte greifen nicht.
-
-### Maßstabsbalken
-
-Seit 25.12.2026 in `FW-WT23-Mods`, Mod `LeafletMapScale` — siehe dort `Notes.md`.
 
 ---
 

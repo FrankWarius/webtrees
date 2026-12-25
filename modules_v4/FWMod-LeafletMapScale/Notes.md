@@ -1,34 +1,25 @@
-# FW-WT23-Mods — Notizen
+# FWMod-LeafletMapScale — Notizen
 
-Eigene Anpassungen an webtrees, unabhängig vom Theme. Hat
-`FW-WT23-CorePatches` abgelöst, deren Anpassungen stehen seit 25.12.26
-direkt im Kern.
-
-Liegt im Modulwurzelverzeichnis, also nicht über die Asset-Route erreichbar.
-
-## Aufbau
-
-- `module.php` — Modulklasse mit `ModuleCustomInterface` und
-  `ModuleGlobalInterface`, Liste der aktiven Mods in `mods()`.
-- `Mod.php` — Schnittstelle je Mod: `apply()` aus `boot()`, Beiträge zu
-  `headContent()` und `bodyContent()`.
-- `<Mod>/<Mod>.php` — PHP-Code eines Mods, Ordner = Datei = Klasse.
-- `resources/<Mod>/` — CSS und JS eines Mods.
+Eigenes webtrees-Modul, unabhängig vom Theme. Namenskonvention für eigene
+Anpassungen ohne Kerneingriff: `FWMod-<Name>`, je Anpassung ein Modul mit
+eigenem `resources/`. Anpassungen am Kern stehen direkt im Kern, gekennzeichnet
+mit `*** Mod TT.MM.JJ:`.
 
 Die Asset-Route (`ModuleCustomTrait::getAssetAction()`) liefert jede Datei
-unterhalb von `resources/` aus. Deshalb liegt PHP-Code nie dort.
+unterhalb von `resources/` aus. Deshalb liegen `module.php` und diese Notizen
+außerhalb davon.
 
-`assetUrl()` steht in `ModuleCustomTrait`, nicht in `ModuleCustomInterface`.
-Die Mods bekommen die Funktion deshalb als `Closure` übergeben.
+## Dateien
 
-## LeafletMapScale
-
-`LeafletMapScale/LeafletMapScale.php`, `resources/LeafletMapScale/LeafletMapScale.js`,
-`resources/LeafletMapScale/LeafletMapScale.css`
+`module.php`, `resources/js/LeafletMapScale.js`, `resources/css/LeafletMapScale.css`
 
 Hängt an jede Leaflet-Karte einen Maßstabsbalken. Ursprünglich als Diagnosehilfe
 gebaut, um beim Prüfen der Kachelserver die Auflösung ablesen zu können. Bis
-25.12.2026 Teil von Pure-Theme, seitdem hier, damit er in jedem Theme erscheint.
+25.12.2026 Teil von Pure-Theme, dann kurz Teil des Sammelmoduls FW-WT23-Mods,
+seitdem ein eigenes Modul, damit er in jedem Theme erscheint und sich einzeln
+abschalten lässt.
+
+## Wirkungsweise
 
 Reihenfolge im Layout (`resources/views/layouts/default.phtml`):
 
