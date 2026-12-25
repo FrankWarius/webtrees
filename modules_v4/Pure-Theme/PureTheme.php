@@ -12,10 +12,9 @@ namespace MyWariusTheme;
 use Fisharebest\Webtrees\Module\MinimalTheme;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomTrait;
-use Fisharebest\Webtrees\Module\ModuleGlobalInterface;
 use Fisharebest\Webtrees\View;
 
-class PureTheme extends MinimalTheme implements ModuleCustomInterface, ModuleGlobalInterface
+class PureTheme extends MinimalTheme implements ModuleCustomInterface
 {
     use ModuleCustomTrait;
 
@@ -75,23 +74,5 @@ class PureTheme extends MinimalTheme implements ModuleCustomInterface, ModuleGlo
     public function bootstrapColorScheme(): string
     {
         return 'light';
-    }
-
-    /**
-     * Aus ModuleGlobalInterface. Wird im Layout vor den Skripten
-     * ausgegeben, hier nicht gebraucht.
-     */
-    public function headContent(): string
-    {
-        return '';
-    }
-
-    /**
-     * Aus ModuleGlobalInterface. Wird im Layout nach vendor.min.js und
-     * webtrees.min.js ausgegeben, Leaflet steht also bereit.
-     */
-    public function bodyContent(): string
-    {
-        return '<script src="' . e($this->assetUrl('js/OsmMapScale.js')) . '"></script>';
     }
 };

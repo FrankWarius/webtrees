@@ -1,7 +1,6 @@
 # Pure-Theme — Notizen
 
-Begleittext zu `resources/css/Pure.css`, `resources/css/Patch-23.css` und
-`resources/js/OsmMapScale.js`.
+Begleittext zu `resources/css/Pure.css` und `resources/css/Patch-23.css`.
 Die Stylesheets werden über die Asset-Route öffentlich ausgeliefert, deshalb
 stehen die Begründungen hier und nicht dort.
 
@@ -165,11 +164,8 @@ Kompakte Innenabstände, Schriftwerte aus den Grundwerten übernommen.
 Nicht zu verwechseln mit dem Abschnitt „Karten" weiter oben — der meint die
 Bootstrap-Cards. Hier geht es um die Landkarten.
 
-`[dir] .leaflet-bottom .leaflet-control-scale` bekommt `margin-bottom: 1.25rem`.
-Leaflet setzt Maßstabsbalken und Attributionszeile beide in die untere Ecke.
-Ohne den Abstand liegt der Balken auf der Attribution und ist nicht mehr zu
-lesen. 1.25rem ist der Wert, bei dem der Balken über der Zeile steht, ohne dass
-eine sichtbare Lücke entsteht.
+Maßstabsbalken und Quellenhinweis gehören seit 25.12.2026 zu `FW-WT23-Mods`
+(Mod `LeafletMapScale`), damit sie in jedem Theme gelten. Hier bleibt nur das Aussehen.
 
 `.leaflet-container { margin-bottom: 0.5rem }` gibt der Karte wieder Luft nach
 unten. In der Ortshierarchie schließt die Liste „alle Orte" sonst unmittelbar
@@ -234,35 +230,7 @@ Adresse eine breitere Spalte, und die Prozentwerte greifen nicht.
 
 ### Maßstabsbalken
 
-`resources/js/OsmMapScale.js`
-
-Hängt an jede Leaflet-Karte einen Maßstabsbalken. Ursprünglich als Diagnosehilfe
-gebaut, um beim Prüfen der Kachelserver die Auflösung ablesen zu können.
-
-Eingebunden über `PureTheme::bodyContent()`. Dafür implementiert die
-Theme-Klasse zusätzlich `ModuleGlobalInterface` — `MinimalTheme` bringt das
-nicht mit, und ohne die Schnittstelle taucht das Modul in der Schleife des
-Layouts nicht auf. `ModuleGlobalTrait` wird bewusst nicht benutzt: eine
-Trait-Methode verdrängt in PHP die geerbte aus `MinimalTheme`, deshalb sind
-`headContent()` und `bodyContent()` direkt geschrieben.
-
-Reihenfolge im Layout (`resources/views/layouts/default.phtml`):
-
-| Zeile | Inhalt |
-| --- | --- |
-| 63 | `headContent()` — Leaflet noch nicht geladen |
-| 141 | `vendor.min.js`, enthält Leaflet |
-| 143 | `webtrees.min.js` |
-| 147 | `bodyContent()` — hier hängt sich das Skript ein |
-
-`L.Map.addInitHook` greift bei jeder Karte, die **danach** erzeugt wird. Die
-Karteninstanz wird nicht gebraucht, was den Weg über einen Kernpatch erspart —
-webtrees baut alle Karten in `resources/js/webtrees/map.js` und legt die
-Instanz nicht global ab.
-
-Sollte der Balken eines Tages fehlen, ist die wahrscheinliche Ursache, dass die
-Karte schon vor Zeile 147 aufgebaut wird; dann trägt der Weg über `bodyContent`
-nicht mehr.
+Seit 25.12.2026 in `FW-WT23-Mods`, Mod `LeafletMapScale` — siehe dort `Notes.md`.
 
 ---
 

@@ -1,0 +1,7 @@
+/* FW-WT23-Mods / LeafletMapScale. Erlaeuterungen in Notes.md des Moduls. */
+
+/* Attribution stays to the right of the scale bar and wraps there,
+   instead of running underneath it. */
+[dir] .leaflet-bottom .leaflet-control-attribution {
+  margin-left: 105px;
+}

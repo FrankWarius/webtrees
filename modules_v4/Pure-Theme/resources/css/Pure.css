@@ -279,12 +279,6 @@ th,
 
 
 /* --- Karten (Leaflet) ---------------------------------------------- */
-/* Attribution stays to the right of the scale bar and wraps there,
-   instead of running underneath it. */
-[dir] .leaflet-bottom .leaflet-control-attribution {
-  margin-left: 105px;
-}
-
 .leaflet-container {
   margin-bottom: 0.5rem;
 }
