@@ -215,6 +215,16 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             $show_link  = false;
         }
 
+        // *** Mod: a place with child places is shown as well, as the first
+        // entry, if records are linked to it directly. Otherwise its own
+        // events vanish from the map and the map centres on the children.
+        $self_id = null;
+
+        if ($show_link && $this->placeLinks($place)->count() > 0) {
+            $children = [-1 => $place] + $children;
+            $self_id  = -1;
+        }
+
         foreach ($children as $id => $child) {
             $location = new PlaceLocation($child->gedcomName());
 
@@ -243,7 +253,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
                             'place'     => $child,
                             'latitude'  => $location->latitude(),
                             'longitude' => $location->longitude(),
-                            'showlink'  => $show_link,
+                            'showlink'  => $show_link && $id !== $self_id,
                         ]),
                     ],
                 ];
@@ -259,7 +269,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
                 'edit_url'      => $edit_url,
                 'id'            => $id,
                 'place'         => $child,
-                'showlink'      => $show_link,
+                'showlink'      => $show_link && $id !== $self_id,
                 'sidebar_class' => $sidebar_class,
                 'stats'         => $stats,
             ]);
