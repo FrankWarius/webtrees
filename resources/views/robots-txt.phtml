@@ -19,15 +19,8 @@ use Fisharebest\Webtrees\Http\Middleware\RobotsTxtBlocker;
 # CAUTION!  This robots.txt needs to be copied to the root folder.
 <?php endif ?>
 
-User-Agent: __usage_ai-training
-Disallow: /
-
-<?php foreach ($bad_user_agents as $bad_user_agent) : ?>
-User-agent: <?= $bad_user_agent ?>
-
-<?php endforeach ?>
-Disallow: /
-
+<?php // *** Mod 25.12.26: no AI usage signals (__usage_ai-training, Content-Signal) - our stance stays open. ?>
+<?php // *** Mod 25.12.26: no block with the BAD_ROBOTS user agents (about 1,600 lines) - RobotsTxtBlocker blocks by behaviour instead. ?>
 User-agent: *
 <?php // *** Mod 25.12.26: rules from RobotsTxtBlocker, so the published and the enforced rules cannot drift apart. ?>
 <?php foreach (RobotsTxtBlocker::DISALLOWED_PATHS as $blocked_path) : ?>
@@ -40,9 +33,6 @@ Disallow: <?= $base_path ?>/tree/<?= $tree ?>/<?= $blocked_tree_path, "\n" ?>
 <?php endforeach ?>
 <?php // *** Mod 25.12.26: Crawl-delay 2 instead of 10 ?>
 Crawl-delay: 2
-
-# https://contentsignals.org
-Content-Signal: search=yes, ai-train=no
 
 <?php if ($sitemap_url !== '') : ?>
 Sitemap: <?= $sitemap_url ?>
