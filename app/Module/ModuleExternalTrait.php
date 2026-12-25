@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Webtrees\ExternalEndpoint;
 
 /**
- * Trait ModuleExternalTrait - default implementation of ModuleExternalInterface
+ * *** Mod 25.12.26: Trait ModuleExternalTrait - default implementation of ModuleExternalInterface
  */
 trait ModuleExternalTrait
 {

@@ -229,7 +229,7 @@ use Fisharebest\Collection\Collection;
 
         <?php if ($key === 'third_party_services' && ($map_providers->isNotEmpty() || $geo_providers->isNotEmpty())) : ?>
             <?php
-            // *** Mod: providers that declare their servers go into the table.
+            // *** Mod 25.12.26: providers that declare their servers go into the table.
             // All others keep the previous plain list.
             $declares = static fn ($module): bool =>
                 $module instanceof ModuleExternalInterface && $module->externalEndpoints() !== [];
@@ -248,6 +248,7 @@ use Fisharebest\Collection\Collection;
                         <thead>
                             <tr>
                                 <th><?= I18N::translate('Service') ?></th>
+                                <th><?= I18N::translate('Description') ?></th>
                                 <th><?= I18N::translate('Operator') ?> / <?= I18N::translate('Privacy policy') ?></th>
                                 <th><?= I18N::translate('Country') ?></th>
                                 <th><?= I18N::translate('Server') ?></th>
@@ -258,6 +259,7 @@ use Fisharebest\Collection\Collection;
                                 <?php foreach ($module->externalEndpoints() as $endpoint) : ?>
                                     <tr>
                                         <td><?= $module->title() ?></td>
+                                        <td><?= e($endpoint->purpose) ?></td>
                                         <td>
                                             <a href="<?= e($endpoint->privacyUrl) ?>" target="_blank" rel="noopener noreferrer">
                                                 <?= e($endpoint->operator) ?>

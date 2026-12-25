@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\I18N;
 /**
  * Class EsriMaps - use maps within webtrees
  */
+// *** Mod 25.12.26: ModuleExternalInterface names the tile server in the privacy policy.
 class EsriMaps extends AbstractModule implements ModuleMapProviderInterface, ModuleExternalInterface
 {
     use ModuleMapProviderTrait;
@@ -92,7 +93,7 @@ class EsriMaps extends AbstractModule implements ModuleMapProviderInterface, Mod
     }
 
     /**
-     * *** Mod: Third-party servers contacted directly by the visitor's browser.
+     * *** Mod 25.12.26: Third-party servers contacted directly by the visitor's browser.
      *
      * All three tile layers are served from the same host, so there is one
      * endpoint rather than three.

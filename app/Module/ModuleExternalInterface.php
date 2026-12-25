@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Webtrees\ExternalEndpoint;
 
 /**
- * Interface ModuleExternalInterface - modules whose pages cause the visitor's
+ * *** Mod 25.12.26: Interface ModuleExternalInterface - modules whose pages cause the visitor's
  * browser to contact a third-party server.
  */
 interface ModuleExternalInterface extends ModuleInterface

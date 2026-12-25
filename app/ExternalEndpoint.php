@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees;
 
 /**
- * A third-party server that a visitor's browser contacts directly.
+ * *** Mod 25.12.26: A third-party server that a visitor's browser contacts directly.
  *
  * Used by the privacy policy, so that it can name the actual recipients of
  * the visitor's request data instead of naming the module only. A module that
@@ -30,7 +30,6 @@ final readonly class ExternalEndpoint
 {
     /**
      * @param string $host       Host name as contacted, e.g. "tile.openstreetmap.de".
-     *                           May contain a placeholder where the URL does.
      * @param string $operator   Who runs the server.
      * @param string $country    ISO 3166-1 alpha-2 code of the operator's seat.
      * @param string $purpose    Why the server is contacted. Translated.

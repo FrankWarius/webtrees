@@ -28,6 +28,7 @@ use function substr;
 /**
  * Class OpenStreetMap - use maps within webtrees
  */
+// *** Mod 25.12.26: ModuleExternalInterface names the tile servers in the privacy policy.
 class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface, ModuleExternalInterface
 {
     use ModuleMapProviderTrait;
@@ -115,7 +116,7 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
     }
 
     /**
-     * Third-party servers contacted directly by the visitor's browser.
+     * *** Mod 25.12.26: Third-party servers contacted directly by the visitor's browser.
      *
      * One entry per tile server, because the visitor's choice in the layer
      * control decides which of them is contacted.
@@ -142,7 +143,7 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
                 privacyUrl: 'https://www.fossgis.de/datenschutzerkl%C3%A4rung/',
             ),
             new ExternalEndpoint(
-                host:       '{s}.tile.openstreetmap.fr',
+                host:       'a/b/c.tile.openstreetmap.fr',
                 operator:   'OpenStreetMap France',
                 country:    'FR',
                 purpose:    $purpose,
