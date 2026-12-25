@@ -32,7 +32,8 @@ class LeafletJsService
 {
     public function __construct(
         private readonly ModuleService $module_service,
-    ) {}
+    ) {
+    }
 
     public function config(): object
     {
@@ -44,12 +45,11 @@ class LeafletJsService
             // decides, and there Esri comes before OpenStreetMap.
             ->sort(static fn (ModuleMapProviderInterface $x, ModuleMapProviderInterface $y): int =>
                 ($x->name() === 'openstreetmap' ? 0 : 1) <=> ($y->name() === 'openstreetmap' ? 0 : 1))
-            ->map(static fn(ModuleMapProviderInterface $map_provider): object => (object) [
+            ->map(static fn (ModuleMapProviderInterface $map_provider): object => (object) [
                 'children'  => $map_provider->leafletJsTileLayers(),
                 'collapsed' => true,
                 'label'     => $map_provider->title(),
-            ])
-            ->values();
+            ]);
 
         if ($map_providers->isEmpty()) {
             $message = I18N::translate('To display a map, you need to enable a map-provider in the control panel.');
@@ -72,8 +72,6 @@ class LeafletJsService
                 'reset'      => view('icons/undo'),
                 'fullScreen' => $enter_fullscreen_icon . $exit_fullscreen_icon,
             ],
-            // *** Mod: the new Collection is not JsonSerializable, json_encode()
-            // would turn it into {} and the map would have no layers.
             'mapProviders' => $map_providers->array(),
         ];
     }

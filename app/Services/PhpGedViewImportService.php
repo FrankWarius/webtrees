@@ -21,11 +21,11 @@ namespace Fisharebest\Webtrees\Services;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Fisharebest\Encoding\EncodingInterface;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Database\Connection;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Encodings\EncodingInterface;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Registry;
 use PDO;
@@ -108,7 +108,6 @@ final readonly class PhpGedViewImportService
         'SHOW_LIVING_NAMES',
         'SHOW_MEDIA_DOWNLOAD',
         'SHOW_PRIVATE_RELATIONSHIPS',
-        'WORD_WRAPPED_NOTES',
     ];
 
     // We need these
@@ -124,7 +123,6 @@ final readonly class PhpGedViewImportService
         'SHOW_LIVING_NAMES',
         'SHOW_MEDIA_DOWNLOAD',
         'SHOW_PRIVATE_RELATIONSHIPS',
-        'WORD_WRAPPED_NOTES',
     ];
 
     /**
@@ -423,8 +421,8 @@ final readonly class PhpGedViewImportService
     }
 
     /**
-     * @param array<string,int> $tree_ids
-     * @param array<string,int> $user_ids
+     * @param array<int|string,int> $tree_ids
+     * @param array<int|string,int> $user_ids
      */
     private function importBlocks(Connection $source, array $tree_ids, array $user_ids): void
     {
