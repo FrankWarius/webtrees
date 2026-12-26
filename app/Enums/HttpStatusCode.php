@@ -33,6 +33,7 @@ enum HttpStatusCode: int
     case TemporaryRedirect   = 307;
     case PermanentRedirect   = 308;
     case BadRequest          = 400;
+    // *** Mod 25.12.26: 401 for records visible to signed-in members only
     case Unauthorized        = 401;
     case Forbidden           = 403;
     case NotFound            = 404;

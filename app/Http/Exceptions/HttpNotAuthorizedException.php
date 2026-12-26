@@ -25,7 +25,7 @@ use Fisharebest\Webtrees\I18N;
 class HttpNotAuthorizedException extends HttpException
 {
     /**
-     * *** Mod: the record exists, but is only visible to signed-in members.
+     * *** Mod 25.12.26: the record exists, but is only visible to signed-in members.
      * No WWW-Authenticate header - it would open a browser dialog.
      */
     public function __construct(string|null $message = null)

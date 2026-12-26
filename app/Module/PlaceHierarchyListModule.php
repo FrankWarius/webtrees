@@ -215,7 +215,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             $show_link  = false;
         }
 
-        // *** Mod: a place with child places is shown as well, as the first
+        // *** Mod 25.12.26: a place with child places is shown as well, as the first
         // entry, if records are linked to it directly. Otherwise its own
         // events vanish from the map and the map centres on the children.
         $self_id = null;

@@ -1536,7 +1536,7 @@ class BadBotBlocker implements MiddlewareInterface
             return $this->response('Not acceptable: no-ua');
         }
 
-        // *** Mod: Die Namensliste sperrt nicht mehr. Erkannt wird weiterhin
+        // *** Mod 25.12.26: Die Namensliste sperrt nicht mehr. Erkannt wird weiterhin
         // ueber DNS, ASN und Verhalten; gesperrt wird erst in RobotsTxtBlocker,
         // und nur bei einem Verstoss gegen robots.txt.
         // foreach (self::BAD_ROBOTS as $robot) {

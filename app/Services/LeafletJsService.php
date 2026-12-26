@@ -40,7 +40,7 @@ class LeafletJsService
         $map_providers = $this->module_service
             ->findByInterface(ModuleMapProviderInterface::class)
 
-            // *** Mod: OpenStreetMap first, so that its language-dependent
+            // *** Mod 25.12.26: OpenStreetMap first, so that its language-dependent
             // default layer wins. Otherwise the order from findByInterface
             // decides, and there Esri comes before OpenStreetMap.
             ->sort(static fn (ModuleMapProviderInterface $x, ModuleMapProviderInterface $y): int =>
