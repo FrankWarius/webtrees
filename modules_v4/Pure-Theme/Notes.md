@@ -120,10 +120,13 @@ DataTables-Abschnitt gehen.
 
 ### Karten
 
-Die Kurzform von `padding` erwartet `y x`. In der Vorgängerfassung waren die
-Achsen vertauscht — vorher 0.2rem oben und unten und 0 links und rechts, jetzt
-umgekehrt. Wirkt der Kartenkopf dadurch zu flach, entweder `--bs-gutter-y`
-anheben oder feste Werte setzen.
+Die Kurzform von `padding` erwartet `y x`.
+
+Kopf und Fuß einer Karte nehmen links und rechts denselben Abstand wie der
+Körper (`--bs-card-spacer-x`), oben und unten fest 0.2rem. Früher hingen die
+Werte an `--bs-gutter-x` und `--bs-gutter-y`. Die gibt es aber nur innerhalb
+einer Bootstrap-`.row`. Außerhalb, etwa in der mehrspaltigen Medienliste seit
+#5469, waren sie undefiniert, und Kopf und Fuß hatten keinen Abstand.
 
 ### Raster
 
@@ -189,13 +192,14 @@ untereinander rutschen. Ab 576px wird die linke Spalte hier nur so breit wie
 ihre Tabelle, die rechte bekommt den Rest. Unterhalb davon gilt das Raster des
 Kerns.
 
-`width: 1%` liegt unter der Mindestbreite, die Zahlenspalte fällt dadurch auf
-Inhaltsbreite zurück und die Beschriftungsspalte bekommt den Rest.
+Die linke Tabelle ist `width: min-content`: so schmal, wie ihr Inhalt es
+zulässt. Die Beschriftungen umbrechen an Wortgrenzen.
 
 Der Kern setzt im Raster `overflow-wrap: anywhere` an jede Zelle. Das senkt die
-Mindestbreite auf ein Zeichen, und mit `width: 1%` zerfielen die Zahlen in
-einzelne Ziffern. Deshalb hier `overflow-wrap: normal` und `white-space: nowrap`;
-die `<br>` zwischen Anzahl und Prozentwert bleiben wirksam.
+Mindestbreite auf ein Zeichen, und bei `min-content` zerfielen die Zahlen in
+einzelne Ziffern. Deshalb in der Zahlenspalte `overflow-wrap: normal` und
+`white-space: nowrap`; die `<br>` zwischen Anzahl und Prozentwert bleiben
+wirksam.
 
 Die Zahlen stehen rechtsbündig — `text-align: end` statt `right`, damit es bei
 rechtsläufigen Sprachen mitdreht.
