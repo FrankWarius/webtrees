@@ -292,17 +292,16 @@ th,
 
 /* --- Statistikblock, modules/gedcom-stats/statistics.phtml ---------- */
 @media (min-width: 576px) {
-  .wt-block-content-gedcom_stats .row > .col:first-child {
-    flex: 0 0 auto;
-    width: auto;
+  .wt-statistics-tables {
+    grid-template-columns: auto 1fr;
   }
 }
 
-.wt-block-content-gedcom_stats .row > .col:first-child .wt-facts-table {
+.wt-statistics-tables > div:first-child .wt-facts-table {
   width: auto;
 }
 
-.wt-block-content-gedcom_stats .row > .col:first-child .wt-facts-table td {
+.wt-statistics-tables > div:first-child .wt-facts-table td {
   text-align: end;
   width: 1%;
 }

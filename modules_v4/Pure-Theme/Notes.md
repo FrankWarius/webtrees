@@ -1,7 +1,7 @@
 # Pure-Theme — Notizen
 
-Begleittext zu `resources/css/Pure.css` und `resources/css/Patch-23.css`.
-Die Stylesheets werden über die Asset-Route öffentlich ausgeliefert, deshalb
+Begleittext zu `resources/css/Pure.css`.
+Das Stylesheet wird über die Asset-Route öffentlich ausgeliefert, deshalb
 stehen die Begründungen hier und nicht dort.
 
 Ablage: `modules_v4/Pure-Theme/Notes.md` — im Modulwurzelverzeichnis,
@@ -12,18 +12,12 @@ Die Abschnitte folgen der Reihenfolge in den Stylesheets.
 ## Aufteilung und Ladereihenfolge
 
 `Pure.css` enthält Gestaltung: alles, was so bleiben soll, auch wenn webtrees
-sich ändert.
+sich ändert. Fehler im Kern werden im Kern behoben, nicht im Theme.
 
-`Patch-23.css` enthält nur Regeln, die es gibt, weil der Kern in 2.3.0 etwas
-falsch macht. Sie verschwinden ersatzlos, sobald der jeweilige Fehler oben
-behoben ist. Beim Sprung auf 2.4 gehört die Datei komplett auf den Prüfstand.
-
-Im Stylesheet steht je Block nur die betroffene Vorlage. Der Stand der Meldung
-steht hier.
+Im Stylesheet steht je Block nur die betroffene Vorlage.
 
 ```php
 $stylesheets[] = $this->assetUrl('css/Pure.css');
-$stylesheets[] = $this->assetUrl('css/Patch-23.css');
 ```
 
 ## Grundlagen: `[dir]` und Spezifität
@@ -189,14 +183,11 @@ unverändert.
 
 `modules/gedcom-stats/statistics.phtml`
 
-Die Vorlage gibt beiden Spalten `class="col col"`. Damit teilen sie die Zeile
-hälftig, obwohl die linke Tabelle schmal ist. Das doppelte `col` ist im Kern
-redundant. Die Regeln entsprechen dem, was `col col-sm-auto` im Markup bewirken
-würde.
-
-Bewusst hier und nicht in `Patch-23.css`: das ist eine Layoutentscheidung, kein
-Fehler, für den ein Upstream-Fix zu erwarten wäre. Nicht gemeldet und nicht zu
-melden.
+Seit 25.12.2026 (#4724) legt der Kern beide Tabellen in ein Raster
+`.wt-statistics-tables` mit gleich breiten Spalten, die bei schmalem Fenster
+untereinander rutschen. Ab 576px wird die linke Spalte hier nur so breit wie
+ihre Tabelle, die rechte bekommt den Rest. Unterhalb davon gilt das Raster des
+Kerns.
 
 `width: 1%` liegt unter der Mindestbreite, die Zahlenspalte fällt dadurch auf
 Inhaltsbreite zurück und die Beschriftungsspalte bekommt den Rest.
@@ -224,23 +215,6 @@ zusammen 100 Prozent ergeben — daher 10/45/20/25.
 `overflow-wrap: anywhere` in der letzten Spalte verhindert, dass lange Adressen
 in die Nachbarspalte laufen. Ohne das erzwingt die Mindestbreite der längsten
 Adresse eine breitere Spalte, und die Prozentwerte greifen nicht.
-
----
-
-## Patch-23.css
-
-### Medienliste
-
-`modules/media-list/page.phtml` — gemeldet als **#5469**
-
-Der Kern legt die verlinkten Datensätze in den `card-footer`. Zusammen mit
-`card h-100` werden alle Karten einer Zeile auf gleiche Höhe gezogen, der Body
-wächst mit, und zwischen Bilddaten und Verweisen entsteht eine große Leerfläche.
-Bei Medienobjekten mit 30 bis 100 Verweisen sind das mehrere hundert Pixel.
-
-Hier wächst der Body nicht mehr, und der Footer verliert Grund und Trennlinie,
-damit die Naht nicht sichtbar bleibt. Der verbleibende Leerraum sitzt dann unten
-in der Karte, wo er nicht stört.
 
 ---
 
