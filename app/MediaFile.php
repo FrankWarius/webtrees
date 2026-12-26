@@ -156,16 +156,13 @@ class MediaFile
      */
     public function displayImage(int $width, int $height, string $fit, array $image_attributes = []): string
     {
-        if ($this->isExternal()) {
-            $src    = $this->multimedia_file_refn;
-            $srcset = [];
-        } else {
-            // Generate multiple images for displays with higher pixel densities.
-            $src    = $this->imageUrl($width, $height, $fit);
-            $srcset = [];
-            foreach ([2, 3, 4] as $x) {
-                $srcset[] = $this->imageUrl($width * $x, $height * $x, $fit) . ' ' . $x . 'x';
-            }
+        // *** Mod 26.12.26: external images also get their thumbnail from our
+        // server and its cache, not directly from the third party (#4840).
+        // Generate multiple images for displays with higher pixel densities.
+        $src    = $this->imageUrl($width, $height, $fit);
+        $srcset = [];
+        foreach ([2, 3, 4] as $x) {
+            $srcset[] = $this->imageUrl($width * $x, $height * $x, $fit) . ' ' . $x . 'x';
         }
 
         if ($this->isImage()) {

@@ -36,6 +36,8 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToReadFile;
 use RuntimeException;
+use Symfony\Component\HttpClient\HttpClient;
+use Throwable;
 
 use function basename;
 use function file_get_contents;
@@ -65,6 +67,10 @@ use function libxml_clear_errors;
 use function libxml_use_internal_errors;
 use function max;
 use function min;
+use function dns_get_record;
+use function filter_var;
+use function parse_url;
+use function trim;
 use function ob_end_clean;
 use function ob_get_clean;
 use function ob_start;
@@ -78,6 +84,13 @@ use function fwrite;
 use const IMG_FLIP_HORIZONTAL;
 use const IMG_FLIP_VERTICAL;
 use const LIBXML_NONET;
+use const DNS_A;
+use const DNS_AAAA;
+use const FILTER_FLAG_NO_PRIV_RANGE;
+use const FILTER_FLAG_NO_RES_RANGE;
+use const FILTER_VALIDATE_IP;
+use const PHP_URL_HOST;
+use const PHP_URL_SCHEME;
 
 readonly class ImageFactory implements ImageFactoryInterface
 {
@@ -86,6 +99,11 @@ readonly class ImageFactory implements ImageFactoryInterface
     protected const int THUMBNAIL_QUALITY = 70;
 
     protected const string WATERMARK_FILE = 'resources/img/watermark.png';
+
+    // *** Mod 26.12.26: limits for fetching external images (#4840).
+    private const int EXTERNAL_TIMEOUT   = 10;
+    private const int EXTERNAL_MAX_BYTES = 20 * 1024 * 1024;
+    private const int EXTERNAL_REDIRECTS = 3;
 
     private const array DANGEROUS_SVG_TAGS = [
         'script',
@@ -191,7 +209,11 @@ readonly class ImageFactory implements ImageFactoryInterface
         $filesystem = $media_file->media()->tree()->mediaFilesystem();
         $path       = $media_file->filename();
         $filename   = basename($path);
-        $binary     = $this->readFile($filesystem, $path, $filename);
+        // *** Mod 26.12.26: we fetch an external image ourselves, so that the
+        // visitor's browser loads the thumbnail from us, not from the third party (#4840).
+        $binary     = $media_file->isExternal()
+            ? $this->readExternalFile(url: $path, filename: $filename)
+            : $this->readFile($filesystem, $path, $filename);
         $image      = $this->decodeImage(binary: $binary, filename: $filename);
         $image      = $this->autoRotateImage(image: $image, binary: $binary, filename: $filename);
         $image      = $this->resizeImage(image: $image, width: $width, height: $height, operation: $operation, filename: $filename);
@@ -284,6 +306,111 @@ readonly class ImageFactory implements ImageFactoryInterface
      * Although we have a content-security-policy to disable scripts, a user may
      * download this file and distribute it, so better to block it.
      */
+    /**
+     * *** Mod 26.12.26: read an external image (#4840). Only http and https,
+     * no private or local addresses (also after a redirect), time and size limits.
+     */
+    private function readExternalFile(string $url, string $filename): string
+    {
+        try {
+            $client = HttpClient::create();
+
+            for ($redirect = 0; $redirect <= self::EXTERNAL_REDIRECTS; $redirect++) {
+                [$host, $address] = $this->externalAddress(url: $url);
+
+                $response = $client->request('GET', $url, [
+                    'timeout'       => self::EXTERNAL_TIMEOUT,
+                    'max_duration'  => 2 * self::EXTERNAL_TIMEOUT,
+                    'max_redirects' => 0,
+                    'resolve'       => [$host => $address],
+                    'headers'       => [
+                        'Accept'     => 'image/*',
+                        'User-Agent' => 'webtrees/' . Webtrees::VERSION,
+                    ],
+                    'on_progress'   => static function (int $downloaded, int $total): void {
+                        if ($downloaded > self::EXTERNAL_MAX_BYTES || $total > self::EXTERNAL_MAX_BYTES) {
+                            throw new RuntimeException(message: 'Image too large');
+                        }
+                    },
+                ]);
+
+                $status_code  = $response->getStatusCode();
+                $redirect_url = $response->getInfo('redirect_url');
+
+                if ($status_code >= 300 && $status_code < 400 && is_string($redirect_url)) {
+                    $url = $redirect_url;
+                    continue;
+                }
+
+                if ($status_code !== 200) {
+                    throw new RuntimeException(message: 'HTTP status ' . $status_code);
+                }
+
+                $content_type = strtolower($response->getHeaders(false)['content-type'][0] ?? '');
+
+                if (!str_starts_with($content_type, 'image/')) {
+                    throw new RuntimeException(message: 'Not an image: ' . $content_type);
+                }
+
+                return $response->getContent();
+            }
+
+            throw new RuntimeException(message: 'Too many redirects');
+        } catch (Throwable $exception) {
+            throw new ImageException(
+                status_code: HttpStatusCode::NotFound,
+                filename: $filename,
+                error: 'Unable to read external image: ' . $exception->getMessage(),
+            );
+        }
+    }
+
+    /**
+     * *** Mod 26.12.26: host and IP address for an external image (#4840).
+     * The request is pinned to the checked address, so DNS cannot switch it.
+     *
+     * @return array{0:string,1:string}
+     */
+    private function externalAddress(string $url): array
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host   = trim((string) parse_url($url, PHP_URL_HOST), '[]');
+
+        if (($scheme !== 'http' && $scheme !== 'https') || $host === '') {
+            throw new RuntimeException(message: 'Unsupported URL');
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            $addresses = [$host];
+        } else {
+            $ipv4 = [];
+            $ipv6 = [];
+
+            foreach (dns_get_record($host, DNS_A | DNS_AAAA) ?: [] as $record) {
+                if (isset($record['ip'])) {
+                    $ipv4[] = $record['ip'];
+                } elseif (isset($record['ipv6'])) {
+                    $ipv6[] = $record['ipv6'];
+                }
+            }
+
+            $addresses = [...$ipv4, ...$ipv6];
+        }
+
+        if ($addresses === []) {
+            throw new RuntimeException(message: 'Unknown host ' . $host);
+        }
+
+        foreach ($addresses as $address) {
+            if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                throw new RuntimeException(message: 'Private or reserved address for ' . $host);
+            }
+        }
+
+        // IPv4 first: not every server can reach IPv6.
+        return [$host, $addresses[0]];
+    }
+
     private function svgContainsActiveContent(string $data): bool
     {
         $previous_error_state = libxml_use_internal_errors(true);

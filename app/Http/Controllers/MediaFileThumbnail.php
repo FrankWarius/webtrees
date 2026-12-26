@@ -33,7 +33,6 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function implode;
-use function redirect;
 use function response;
 
 final class MediaFileThumbnail
@@ -70,9 +69,8 @@ final class MediaFileThumbnail
 
         foreach ($media->mediaFiles() as $media_file) {
             if ($media_file->factId() === $fact_id) {
-                if ($media_file->isExternal()) {
-                    return redirect($media_file->filename());
-                }
+                // *** Mod 26.12.26: no redirect to the third party for external images.
+                // ImageFactory fetches them, and the thumbnail is cached like a local one (#4840).
 
                 // Validate HTTP signature
                 unset($params['route']);
@@ -96,7 +94,8 @@ final class MediaFileThumbnail
                 $filesystem    = $media_file->media()->tree()->mediaFilesystem();
 
                 try {
-                    $last_modified = $filesystem->lastModified(path: $path);
+                    // *** Mod 26.12.26: an external image has no timestamp in our filesystem.
+                    $last_modified = $media_file->isExternal() ? 0 : $filesystem->lastModified(path: $path);
                 } catch (FilesystemException | UnableToRetrieveMetadata) {
                     // If we can't get a timestamp, it might be a limitation of the filesystem,
                     // rather than a fatal error.  This is only used for cache-busting.
