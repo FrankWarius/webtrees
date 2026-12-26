@@ -192,6 +192,11 @@ Kerns.
 `width: 1%` liegt unter der Mindestbreite, die Zahlenspalte fällt dadurch auf
 Inhaltsbreite zurück und die Beschriftungsspalte bekommt den Rest.
 
+Der Kern setzt im Raster `overflow-wrap: anywhere` an jede Zelle. Das senkt die
+Mindestbreite auf ein Zeichen, und mit `width: 1%` zerfielen die Zahlen in
+einzelne Ziffern. Deshalb hier `overflow-wrap: normal` und `white-space: nowrap`;
+die `<br>` zwischen Anzahl und Prozentwert bleiben wirksam.
+
 Die Zahlen stehen rechtsbündig — `text-align: end` statt `right`, damit es bei
 rechtsläufigen Sprachen mitdreht.
 
