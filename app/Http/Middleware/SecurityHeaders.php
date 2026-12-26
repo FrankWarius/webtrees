@@ -28,11 +28,13 @@ use Psr\Http\Server\RequestHandlerInterface;
 class SecurityHeaders implements MiddlewareInterface
 {
     private const array SECURITY_HEADERS = [
-        'Permissions-Policy'     => 'browsing-topics=()',
+        // *** Mod 26.12.26: no Permissions-Policy browsing-topics - Chrome has removed
+        // the Topics API, and browsers report the feature as unrecognized.
         'Referrer-Policy'        => 'same-origin',
         'X-Content-Type-Options' => 'nosniff',
         'X-Frame-Options'        => 'SAMEORIGIN',
-        'X-XSS-Protection'       => '1; mode=block',
+        // *** Mod 26.12.26: no X-XSS-Protection - current browsers ignore it, and in
+        // old ones the filter could itself be abused.
     ];
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
