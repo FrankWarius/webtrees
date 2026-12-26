@@ -298,14 +298,13 @@ th,
 }
 
 .wt-statistics-tables > div:first-child .wt-facts-table {
-  width: auto;
+  width: min-content;
 }
 
 .wt-statistics-tables > div:first-child .wt-facts-table td {
   overflow-wrap: normal;
   text-align: end;
   white-space: nowrap;
-
 }
 
 
