@@ -46,6 +46,7 @@ use League\CommonMark\Renderer\ChildNodeRendererInterface;
 use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Util\RegexHelper;
+use League\CommonMark\Util\Xml;
 
 use function parse_url;
 use function preg_replace;
@@ -188,13 +189,13 @@ final class ExternalLinkRenderer implements NodeRendererInterface
         $url   = $node->getUrl();
         $text  = $this->shortenUrl($url);
 
-        // *** Mod 27.12.26: Nicht angemeldet endet ein geschuetzter Link beim Praefix.
+        // *** Mod 27.12.26: Nicht angemeldet erscheint ein geschuetzter Link nur bis zum
+        // Praefix und als Text ohne Link, damit kein Aufruf auf einer 404-Seite endet.
         if (!$this->logged_in) {
             $prefix = $this->protectedPrefix($url);
 
             if ($prefix !== '') {
-                $url  = $prefix;
-                $text = $prefix;
+                return Xml::escape($prefix);
             }
         }
 
