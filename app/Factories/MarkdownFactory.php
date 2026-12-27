@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Factories;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\CommonMark\CensusTableExtension;
 use Fisharebest\Webtrees\CommonMark\XrefExtension;
 use Fisharebest\Webtrees\Contracts\MarkdownFactoryInterface;
@@ -46,6 +47,12 @@ use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Util\RegexHelper;
 
+use function parse_url;
+use function preg_replace;
+use function str_starts_with;
+use function strpos;
+use function strtolower;
+use function substr;
 use function strip_tags;
 use function strtr;
 
@@ -102,7 +109,8 @@ class MarkdownFactory implements MarkdownFactoryInterface
         $environment->addRenderer(Document::class, new DocumentRenderer());
         $environment->addRenderer(Paragraph::class, new ParagraphRenderer());
         $environment->addRenderer(Text::class, new TextRenderer());
-        $environment->addRenderer(Link::class, new ExternalLinkRenderer());
+        // *** Mod 27.12.26: Geschuetzte Links nur fuer angemeldete Benutzer vollstaendig.
+        $environment->addRenderer(Link::class, new ExternalLinkRenderer(logged_in: Auth::check()));
         $environment->addRenderer(Newline::class, new NewlineRenderer());
         $environment->addExtension(new AutolinkExtension());
         $environment->addExtension(new ExternalLinkExtension());
@@ -154,6 +162,17 @@ class MarkdownFactory implements MarkdownFactoryInterface
 
 final class ExternalLinkRenderer implements NodeRendererInterface
 {
+    // *** Mod 27.12.26: Links, deren Teil hinter dem Praefix nur angemeldete Benutzer sehen.
+    // Bots rufen sonst z. B. ancestry-Sharing-Links auf, die dadurch ablaufen.
+    // Eintraege ohne Schema und ohne www.
+    private const array PROTECTED_LINKS = [
+        'ancestry.de/sharing/',
+    ];
+
+    public function __construct(private readonly bool $logged_in)
+    {
+    }
+
     /**
      * @param Link $node
      *
@@ -161,14 +180,26 @@ final class ExternalLinkRenderer implements NodeRendererInterface
      *
      * @psalm-suppress MoreSpecificImplementedParamType
      */
-    function render(Node $node, ChildNodeRendererInterface $childRenderer)
+    public function render(Node $node, ChildNodeRendererInterface $childRenderer)
     {
         Link::assertInstanceOf($node);
 
         $attrs = $node->data->get('attributes');
+        $url   = $node->getUrl();
+        $text  = $this->shortenUrl($url);
 
-        if (!(RegexHelper::isLinkPotentiallyUnsafe($node->getUrl()))) {
-            $attrs['href'] = $node->getUrl();
+        // *** Mod 27.12.26: Nicht angemeldet endet ein geschuetzter Link beim Praefix.
+        if (!$this->logged_in) {
+            $prefix = $this->protectedPrefix($url);
+
+            if ($prefix !== '') {
+                $url  = $prefix;
+                $text = $prefix;
+            }
+        }
+
+        if (!(RegexHelper::isLinkPotentiallyUnsafe($url))) {
+            $attrs['href'] = $url;
         }
 
         if (($title = $node->getTitle()) !== null) {
@@ -179,14 +210,49 @@ final class ExternalLinkRenderer implements NodeRendererInterface
             $attrs['rel'] = 'noopener noreferrer';
         }
 
-        if (preg_match('/\s?(http.?:\/\/.*\..*)(\/|\?).*/', $node->getUrl(), $matches) == 1) {
-            if ($matches[2] == '/')
-                $match  = $matches[1] . '/';
-            else
-                $match = $matches[1];
-        } else
-            $match =  $node->getUrl();
+        return new HtmlElement('a', $attrs, $text);
+    }
 
-        return new HtmlElement('a', $attrs, $match);
+    /**
+     * *** Mod 27.12.26: Liefert die Adresse bis zum Ende des passenden Eintrags
+     * aus PROTECTED_LINKS, sonst einen leeren Text.
+     */
+    private function protectedPrefix(string $url): string
+    {
+        $parts = parse_url($url);
+
+        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
+            return '';
+        }
+
+        $host    = preg_replace('/^www\./i', '', $parts['host']);
+        $address = strtolower($host . ($parts['path'] ?? '/'));
+
+        foreach (self::PROTECTED_LINKS as $entry) {
+            if (str_starts_with($address, strtolower($entry))) {
+                return $parts['scheme'] . '://' . $parts['host'] . substr($entry, strpos($entry, '/'));
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * *** Mod 27.12.26: Linktext ist Schema und Host. Ersetzt den gierigen Regex,
+     * der erst beim letzten / oder ? abgeschnitten hat.
+     */
+    private function shortenUrl(string $url): string
+    {
+        $parts = parse_url($url);
+
+        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
+            return $url;
+        }
+
+        if (($parts['path'] ?? '/') === '/' && !isset($parts['query']) && !isset($parts['fragment'])) {
+            return $url;
+        }
+
+        return $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '') . '/';
     }
 }
