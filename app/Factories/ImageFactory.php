@@ -72,6 +72,9 @@ class ImageFactory implements ImageFactoryInterface
 
     protected const string WATERMARK_FILE = 'resources/img/watermark.png';
 
+    // *** Mod 27.12.26: Groesste Kante von Bildern mit Wasserzeichen.
+    protected const int WATERMARK_MAX_SIZE = 2000;
+
     protected const int THUMBNAIL_CACHE_TTL = 8640000;
 
     private const array DANGEROUS_SVG_TAGS = [
@@ -155,12 +158,29 @@ class ImageFactory implements ImageFactoryInterface
 
         try {
             $mime_type = $media_file->mimeType();
-            $image     = $this->imageManager()->read(input: $filesystem->readStream($path));
-            $watermark = $this->createWatermark(width: $image->width(), height: $image->height(), media_file: $media_file);
-            $image     = $this->addWatermark(image: $image, watermark: $watermark);
-            $filename  = $download ? basename(path: $path) : '';
-            $quality   = $this->extractImageQuality(image: $image, default: static::GD_DEFAULT_IMAGE_QUALITY);
-            $data      = $image->encodeByMediaType(type: $mime_type, quality:  $quality)->toString();
+            // *** Mod 27.12.26: Ergebnis wie bei Vorschaubildern im Dateicache ablegen. Der Schluessel
+            // enthaelt die Aenderungszeit, eine neue Fassung des Bildes ergibt einen neuen Eintrag.
+            $key = implode(separator: ':', array: [
+                'watermark',
+                $media_file->media()->tree()->name(),
+                $path,
+                $filesystem->lastModified(path: $path),
+                (string) static::WATERMARK_MAX_SIZE,
+            ]);
+
+            $closure = function () use ($filesystem, $path, $mime_type, $media_file): string {
+                $image     = $this->imageManager()->read(input: $filesystem->readStream($path));
+                // *** Mod 27.12.26: Vor dem Wasserzeichen verkleinern, Wasserzeichen und Ausgabe entstehen dann nur in dieser Groesse.
+                $image     = $image->scaleDown(width: static::WATERMARK_MAX_SIZE, height: static::WATERMARK_MAX_SIZE);
+                $watermark = $this->createWatermark(width: $image->width(), height: $image->height(), media_file: $media_file);
+                $image     = $this->addWatermark(image: $image, watermark: $watermark);
+                $quality   = $this->extractImageQuality(image: $image, default: static::GD_DEFAULT_IMAGE_QUALITY);
+
+                return $image->encodeByMediaType(type: $mime_type, quality:  $quality)->toString();
+            };
+
+            $data     = Registry::cache()->file()->remember(key: $key, closure: $closure, ttl: static::THUMBNAIL_CACHE_TTL);
+            $filename = $download ? basename(path: $path) : '';
 
             return $this->imageResponse(data: $data, mime_type: $mime_type, filename: $filename);
         } catch (NotReadableException $ex) {
