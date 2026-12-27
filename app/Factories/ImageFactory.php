@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\Enums\ExifOrientation;
 use Fisharebest\Webtrees\Enums\ImageOperation;
 use Fisharebest\Webtrees\Exceptions\ImageException;
 use Fisharebest\Webtrees\MediaFile;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\PhpService;
 use Fisharebest\Webtrees\Webtrees;
 use GdImage;
@@ -60,6 +61,7 @@ use function imagesavealpha;
 use function imagesx;
 use function imagesy;
 use function imagewebp;
+use function implode;
 use function in_array;
 use function is_array;
 use function is_string;
@@ -104,6 +106,11 @@ readonly class ImageFactory implements ImageFactoryInterface
     private const int EXTERNAL_TIMEOUT   = 10;
     private const int EXTERNAL_MAX_BYTES = 20 * 1024 * 1024;
     private const int EXTERNAL_REDIRECTS = 3;
+
+    // *** Mod 27.12.26: longest edge of images with a watermark, and how long
+    // the result stays in the file cache (as for thumbnails).
+    private const int WATERMARK_MAX_SIZE  = 2000;
+    private const int WATERMARK_CACHE_TTL = 8640000;
 
     private const array DANGEROUS_SVG_TAGS = [
         'script',
@@ -187,16 +194,52 @@ readonly class ImageFactory implements ImageFactoryInterface
             return $this->fileContents($filesystem, $path);
         }
 
-        $binary    = $this->readFile($filesystem, $path, $filename);
-        $image     = $this->decodeImage(binary: $binary, filename: $filename);
-        $image     = $this->autoRotateImage(image: $image, binary: $binary, filename: $filename);
-        $width     = imagesx($image);
-        $height    = imagesy($image);
-        $watermark = $this->createWatermark(width: $width, height: $height);
-        $image     = $this->addWatermark(image: $image, watermark: $watermark);
-        $mime_type = $media_file->mimeType();
+        // *** Mod 27.12.26: a large scan with a watermark exceeded the memory limit.
+        // Scale down first, then rotate and add the watermark at the small size, so
+        // only one copy exists at full size. The result goes into the file cache.
+        // The key contains the modification time, so a new version gets a new entry.
+        try {
+            $last_modified = $filesystem->lastModified(path: $path);
+        } catch (FilesystemException | UnableToRetrieveMetadata) {
+            $last_modified = 0;
+        }
 
-        return $this->encodeImage(image: $image, mime_type: $mime_type, quality: self::IMAGE_QUALITY);
+        $cache_key = implode(separator: ':', array: [
+            'watermark',
+            $media_file->media()->tree()->name(),
+            $path,
+            (string) $last_modified,
+            (string) self::WATERMARK_MAX_SIZE,
+        ]);
+
+        return Registry::cache()->file()->remember(
+            key: $cache_key,
+            closure: function () use ($filesystem, $path, $filename, $media_file): string {
+                $binary = $this->readFile($filesystem, $path, $filename);
+                $image  = $this->decodeImage(binary: $binary, filename: $filename);
+
+                if (max(imagesx($image), imagesy($image)) > self::WATERMARK_MAX_SIZE) {
+                    // The limit is a square, so scaling before rotating gives the same result.
+                    $image = $this->resizeImage(
+                        image: $image,
+                        width: self::WATERMARK_MAX_SIZE,
+                        height: self::WATERMARK_MAX_SIZE,
+                        operation: ImageOperation::Contain,
+                        filename: $filename,
+                    );
+                }
+
+                $image     = $this->autoRotateImage(image: $image, binary: $binary, filename: $filename);
+                $width     = imagesx($image);
+                $height    = imagesy($image);
+                $watermark = $this->createWatermark(width: $width, height: $height);
+                $image     = $this->addWatermark(image: $image, watermark: $watermark);
+                $mime_type = $media_file->mimeType();
+
+                return $this->encodeImage(image: $image, mime_type: $mime_type, quality: self::IMAGE_QUALITY);
+            },
+            ttl: self::WATERMARK_CACHE_TTL,
+        );
     }
 
     public function mediaFileThumbnail(
