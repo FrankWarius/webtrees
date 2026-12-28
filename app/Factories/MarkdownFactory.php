@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Factories;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\CommonMark\CensusTableExtension;
 use Fisharebest\Webtrees\CommonMark\ShortLinkRenderer;
 use Fisharebest\Webtrees\CommonMark\XrefExtension;
@@ -66,8 +67,6 @@ class MarkdownFactory implements MarkdownFactoryInterface
         'external_link'      => [
             'open_in_new_window' => true,
             'nofollow'           => 'external',
-            'noopener'           => 'external',
-            'noreferrer'         => 'external',
         ],
     ];
 
@@ -96,8 +95,9 @@ class MarkdownFactory implements MarkdownFactoryInterface
         $environment->addRenderer(Document::class, new DocumentRenderer());
         $environment->addRenderer(Paragraph::class, new ParagraphRenderer());
         $environment->addRenderer(Text::class, new TextRenderer());
-        // *** Mod 25.12.26: link text shortened to scheme, host and path.
-        $environment->addRenderer(Link::class, new ShortLinkRenderer());
+        // *** Mod 25.12.26: link text shortened to scheme and host.
+        // *** Mod 28.12.26: protected links in full only for signed-in users.
+        $environment->addRenderer(Link::class, new ShortLinkRenderer(logged_in: Auth::check()));
         $environment->addRenderer(Newline::class, new NewlineRenderer());
         $environment->addExtension(new AutolinkExtension());
         // *** Mod 25.12.26: rel and target for external links, see CONFIG_AUTOLINK.
