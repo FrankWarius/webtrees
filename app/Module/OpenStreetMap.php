@@ -22,9 +22,6 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Webtrees\ExternalEndpoint;
 use Fisharebest\Webtrees\I18N;
 
-use function strtolower;
-use function substr;
-
 /**
  * Class OpenStreetMap - use maps within webtrees
  */
@@ -35,17 +32,19 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
 
     private const OSM_REFERRER_POLICY = 'strict-origin-when-cross-origin';
 
-    // *** Mod 25.12.26: default layer by interface language (de/fr), see
-    // defaultLayer(); .org and .de tile hosts without {s}.
+    // *** Mod 25.12.26: default layer by interface language; .org and .de tile
+    // hosts without {s}.
     private const LAYER_MAPNIK = 'OpenStreetMapsMapnik';
     private const LAYER_GERMAN = 'OpenStreetMapsDeutsch';
     private const LAYER_FRENCH = 'OpenStreetMapsFrench';
 
     // The German and French tile servers render place names in those languages.
     // Use them by default when the interface is in the matching language.
+    // *** Mod 29.12.26: lookup by full language tag (de, fr, fr-CA), as suggested on #5622.
     private const DEFAULT_LAYER_BY_LANGUAGE = [
-        'de' => self::LAYER_GERMAN,
-        'fr' => self::LAYER_FRENCH,
+        'de'    => self::LAYER_GERMAN,
+        'fr'    => self::LAYER_FRENCH,
+        'fr-CA' => self::LAYER_FRENCH,
     ];
 
     /**
@@ -76,7 +75,7 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
     {
         // *** Mod 25.12.26: default layer follows the interface language; .org and
         // .de without {s} (canonical hostnames), .de with maxZoom 20.
-        $default_layer = $this->defaultLayer();
+        $default_layer = self::DEFAULT_LAYER_BY_LANGUAGE[I18N::languageTag()] ?? self::LAYER_MAPNIK;
 
         return [
             (object) [
@@ -150,18 +149,5 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
                 privacyUrl: 'https://www.openstreetmap.fr/contact/',
             ),
         ];
-    }
-
-    /**
-     * The tile layer to use when the visitor has not chosen one.
-     *
-     * Note that this only applies to visitors without a stored preference;
-     * a layer chosen in the map's layer control takes precedence.
-     */
-    private function defaultLayer(): string
-    {
-        $language = strtolower(substr(I18N::languageTag(), 0, 2));
-
-        return self::DEFAULT_LAYER_BY_LANGUAGE[$language] ?? self::LAYER_MAPNIK;
     }
 }

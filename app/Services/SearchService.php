@@ -362,8 +362,6 @@ class SearchService
      */
     public function searchSurnames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
-        // *** Patch 28.12.26: no select() before pluck(). fisharebest/database 0.9.5 throws
-        // "Cannot call pluck() after select()", the surname autocomplete failed with 500.
         $query = DB::query()
             ->distinct()
             ->from('name')
