@@ -1,0 +1,174 @@
+<?php
+
+namespace Jefferson49\Webtrees\Module\CustomModuleManager;
+
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Module\ModuleConfigInterface;
+use Jefferson49\Webtrees\Internationalization\MoreI18N;
+use Fisharebest\Webtrees\Module\ModuleCustomInterface;
+use Jefferson49\Webtrees\Module\CustomModuleManager\Enums\CustomModuleStatus;
+use Jefferson49\Webtrees\Module\CustomModuleManager\ModuleUpdates\CodebergModuleUpdate;
+use Jefferson49\Webtrees\Module\CustomModuleManager\ModuleUpdates\CustomModuleUpdateInterface;
+use Jefferson49\Webtrees\Module\CustomModuleManager\ModuleUpdates\VestaModuleUpdate;
+use Jefferson49\Webtrees\Module\CustomModuleManager\ModuleUpdates\GithubModuleUpdate;
+use function view;
+
+
+/**
+ * @var string                      $title
+ * @var string                      $module_name,
+ * @var ModuleCustomInterface       $module
+ * @var CustomModuleUpdateInterface $module_update_service
+ * @var string                      $module_update_service_name
+ * @var string                      $module_title
+ * @var string                      $module_description
+ * @var string                      $default_module_description
+ * @var bool                        $show_default_description
+ * @var CustomModuleStatus          $module_status
+ * @var bool                        $is_theme
+ * @var string                      $category
+ * @var string                      $current_version
+ * @var string                      $installation_folder
+ * @var string                      $documentation_url
+ * @var string                      $current_language
+ */
+
+?>
+
+<?= view('modals/header', ['title' => $title]) ?>
+
+<div class="modal-body">
+
+    <div class="h4">
+        <?= MoreI18N::xlate('Title') ?>
+    </div>
+    <div class="row mb-3">
+        <p>
+            <?= e($module_title) ?>
+        </p>
+    </div>
+
+    <div class="h4">
+        <?= MoreI18N::xlate('Description') ?>
+    </div>
+    <div class="row mb-3">
+        <p>
+            <?php if ($show_default_description) : ?>
+                <?php if (strpos($current_language, 'en-', 0) === false) : ?>
+                    <?= CustomModuleManager::DEFAULT_LANGUAGE_PREFIX ?><br>
+                <?php endif ?>
+                <?= e($default_module_description) ?>
+            <?php else : ?>
+                <?= e($module_description) ?>
+            <?php endif ?>
+        </p>
+    </div>
+
+    <?php if ($documentation_url !== '') : ?>
+        <div class="h4">
+            <?= I18N::translate('Documentation') ?>
+        </div>
+        <div class="wt-custom-module-info">
+            <?php if ($module_update_service_name === VestaModuleUpdate::NAME) : ?>
+            <?= view('icons/help') ?>
+                <?php /** @var VestaModuleUpdate $module_update_service To avoid IDE warnings */  ?>
+                <a href="<?= e($module_update_service->homePageUrl()) ?>" target="blank">
+                    <?= e($module_update_service->homePageUrl()) ?>
+                </a>
+                <br>
+            <?php endif ?>
+            <?= view('icons/help') ?>
+            <a href="<?= e($documentation_url) ?>" target="blank">
+                <?= e($documentation_url) ?>
+            </a>
+        </div>
+        <br>
+    <?php endif ?>
+
+    <div class="h4">
+        <?= MoreI18N::xlate('Module Information') ?>
+    </div>
+
+    <div class="wt-custom-module-info">
+        <?= view('icons/information') ?>
+        <?= MoreI18N::xlate('Status') . ': ' ?>
+        <?= $module_status->label() ?>
+        <br>
+        <?php if ($module_update_service_name !== '') : ?>
+            <?= view('icons/information') ?>
+            <?= I18N::translate('Update Service') . ': ' ?>
+            <?= e($module_update_service_name) ?>
+            <br>
+        <?php endif ?>
+        <?= view('icons/folder') ?>
+        <?= I18N::translate('Module folder') . ': '?>
+        <?= '/modules_v4/' . e($installation_folder) ?>
+        <br>
+        <?php if ($module !== null) : ?>
+            <?= view('icons/module') ?>
+            <?= I18N::translate('Current Version') . ': ' ?>
+            <?=  e(CustomModuleManager::normalizeVersion($module_name, $current_version)) ?>
+            <br>
+        <?php endif ?>
+        <?php if ($module_update_service_name === VestaModuleUpdate::NAME) : ?>
+            <?= view('icons/link') ?>
+            <?= I18N::translate('⚶ Vesta homepage') . ': ' ?>
+            <?php /** @var VestaModuleUpdate $module_update_service To avoid IDE warnings */  ?>
+            <a href="<?= e($module_update_service->homePageUrl()) ?>" target="blank">
+                <?= e($module_update_service->homePageUrl()) ?>
+            </a>
+            <br>
+        <?php endif ?>
+        <?php if (in_array($module_update_service_name, [GithubModuleUpdate::NAME, CodebergModuleUpdate::NAME, VestaModuleUpdate::NAME])) : ?>
+            <?= view('icons/link') ?>
+            <?= I18N::translate('%s repository', $module_update_service->getHostingPlatform()) . ': ' ?>
+            <a href="<?= e($documentation_url) ?>" target="blank">
+                <?= e($module_update_service->getRepository()) ?>
+            </a>
+            <br>
+            <?= view('icons/link') ?>
+            <?= $module_update_service->getHostingPlatform() . ' ' ?>
+            <a href="<?= e($documentation_url . '/issues') ?>" target="blank">
+                <?= MoreI18N::xlate('Issues') ?>
+            </a>
+            <br>
+        <?php endif ?>
+        <?php if ($is_theme) : ?>
+            <?= view('icons/theme') ?>
+            <?= MoreI18N::xlate('Theme') ?>
+            <br>
+        <?php elseif ($category !== '') : ?>
+            <?= view('icons/module') ?>
+            <?= MoreI18N::xlate('Category') . ': ' .  e($category) ?>
+            <br>
+        <?php endif ?>
+        <?php if ($module !== null && $module->customModuleAuthorName() !== '') : ?>
+            <?= view('icons/individual') ?>
+            <?= MoreI18N::xlate('Author') . ': ' ?>
+            <?= $module->customModuleAuthorName() ?>
+            <br>
+        <?php endif ?>
+        <?php if ($module !== null && ($module instanceof ModuleConfigInterface) && $module->isEnabled()) : ?>
+            <?= view('icons/preferences') ?>
+            <a href="<?= e($module->getConfigLink()) ?>">
+                <?= MoreI18N::xlate('Preferences') ?>
+            </a>
+            <br>
+        <?php endif ?>
+    </div>
+
+    <div class="row mb-3"><?= view('icons/spacer') ?></div>
+
+    <?php if ($module !== null) : ?>
+        <div class="h4">
+            <?= I18N::translate('Module Usage') ?>
+        </div>
+        <?= view(CustomModuleManager::viewsNamespace() . '::module_usage', [
+            'title'  => I18N::translate('Module Information'),
+            'module' => $module,
+        ]) ?>
+    <?php endif ?>
+</div>
+
+<?= view('modals/footer-close') ?>
