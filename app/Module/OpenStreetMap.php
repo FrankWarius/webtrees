@@ -86,7 +86,7 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
                 'maxZoom'     => 19,
                 'minZoom'     => 2,
                 'url'         => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                'localName'   => 'OpenStreetMapsMapnik',
+                'localName'   => self::LAYER_MAPNIK,
             ],
             (object) [
                 'attribution' => 'Map data ©<a href="https://www.openstreetmap.org">Karte hergestellt aus OpenStreetMap-Daten</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC-BY-SA</a>',
@@ -96,7 +96,7 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
                 'maxZoom'     => 20,
                 'minZoom'     => 2,
                 'url'         => 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
-                'localName'   => 'OpenStreetMapsDeutsch',
+                'localName'   => self::LAYER_GERMAN,
             ],
             (object) [
                 'attribution' => 'Map data ©<a href="https://www.openstreetmap.org">OpenStreetMap</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC-BY-SA</a>',
