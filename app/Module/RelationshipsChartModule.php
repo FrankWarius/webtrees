@@ -60,7 +60,8 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     use ModuleChartTrait;
     use ModuleConfigTrait;
 
-    private const int PAGE_SIZE = 10;
+    // *** Mod 31.12.26: 5 instead of 10 paths per "show more", each path is costly.
+    private const int PAGE_SIZE = 5;
 
     // Keep the recursion placeholder so bookmarked chart URLs still work.
     protected const string ROUTE_URL = '/tree/{tree}/relationships-{ancestors}-{recursion}/{xref}{/xref2}';
@@ -227,7 +228,10 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     {
         $tree   = $individual1->tree();
         $paths  = $this->calculateRelationships($individual1, $individual2, (bool) $ancestors);
-        $offset = ($page - 1) * self::PAGE_SIZE;
+        // *** Mod 31.12.26: first page shows only the closest relationship (as with
+        // recursion 0 before), each "show more" then adds PAGE_SIZE paths.
+        $page_size = $page === 1 ? 1 : self::PAGE_SIZE;
+        $offset    = $page === 1 ? 0 : 1 + ($page - 2) * self::PAGE_SIZE;
 
         ob_start();
         $num_paths = 0;
@@ -236,7 +240,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
                 continue;
             }
 
-            if ($num_paths === self::PAGE_SIZE) {
+            if ($num_paths === $page_size) {
                 echo view('modules/relationships-chart/more', [
                     'url' => $this->chartUrl($individual1, [
                         'ajax'      => true,
